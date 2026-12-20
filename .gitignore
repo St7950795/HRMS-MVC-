@@ -1,0 +1,33 @@
+# Visual Studio and per-user settings
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# .NET build, test and publish output
+[Bb]in/
+[Oo]bj/
+TestResults/
+artifacts/
+*.binlog
+*.pubxml
+
+# Local configuration, certificates and databases
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.*.Local.json
+*.pfx
+*.p12
+*.mdf
+*.ldf
+*.db
+*.db-shm
+*.db-wal
+
+# Logs and OS metadata
+*.log
+.DS_Store
+Thumbs.db

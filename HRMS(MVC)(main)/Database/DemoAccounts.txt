@@ -1,7 +1,7 @@
-admin@example.invalid  DemoAdmin!360
-manager@example.invalid  DemoManager!360
-employee@example.invalid  DemoEmployee!360
-employee4@example.invalid  DemoEmployee4!360
-employee5@example.invalid  DemoEmployee5!360
-employee6@example.invalid  DemoEmployee6!360
-employee7@example.invalid  DemoEmployee7!360
+﻿admin@gmail.com  123
+khelojikrish@gmail.com  123
+jack@gmail.com  123
+nitesh@gmail.com  123
+suraj@gmail.com  123
+ram@gmail.com  123
+harish@gmail.com  123

@@ -27,13 +27,13 @@ SET IDENTITY_INSERT dbo.[Designations] OFF;
 GO
 SET IDENTITY_INSERT dbo.[User] ON;
 INSERT dbo.[User] ([UserId],[FirstName],[LastName],[Email],[PasswordHash],[PhoneNumber],[RoleId],[DepartmentId],[DesignationtId],[DateOfJoining],[DateOfBirth],[Gender],[Address],[AboutEmployee],[ProfilePicture],[RoleId1],[ReportingManager],[Status]) VALUES
-(1,N'Admin',N'Demo 1',N'admin@example.invalid',N'disabled',N'',3,NULL,12,N'2024-02-01',N'1990-01-01',N'',N'',N'',N'',NULL,NULL,N'Active'),
-(2,N'Manager',N'Demo 2',N'manager@example.invalid',N'disabled',N'',8,25,12,N'2024-12-01',N'1990-01-01',N'',N'',N'',N'',NULL,NULL,N'Active'),
-(5,N'Employee',N'Demo 5',N'employee5@example.invalid',N'disabled',N'',10,25,12,N'2024-01-01',N'1990-01-01',N'',N'',N'',N'',NULL,N'Manager',N'Active'),
-(6,N'Employee',N'Demo 6',N'employee6@example.invalid',N'disabled',N'',10,25,15,N'2024-02-01',N'1990-01-01',N'',N'',N'',N'',NULL,N'Manager',N'Active'),
-(3,N'Employee',N'Demo 3',N'employee@example.invalid',N'disabled',N'',10,25,12,N'2024-03-01',N'1990-01-01',N'',N'',N'',N'',NULL,N'Manager',N'Active'),
-(7,N'Employee',N'Demo 7',N'employee7@example.invalid',N'disabled',N'',10,25,12,N'2024-05-01',N'1990-01-01',N'',N'',N'',N'',NULL,N'Manager',N'Active'),
-(4,N'Employee',N'Demo 4',N'employee4@example.invalid',N'disabled',N'',10,25,12,N'2024-07-01',N'1990-01-01',N'',N'',N'',N'',NULL,N'Manager',N'Active');
+(1,N'Admin',N'Demo 1',@Email1,N'disabled',N'',3,NULL,12,N'2024-02-01',N'1990-01-01',N'',N'',N'',N'',NULL,NULL,N'Active'),
+(2,N'Manager',N'Demo 2',@Email2,N'disabled',N'',8,25,12,N'2024-12-01',N'1990-01-01',N'',N'',N'',N'',NULL,NULL,N'Active'),
+(5,N'Employee',N'Demo 5',@Email5,N'disabled',N'',10,25,12,N'2024-01-01',N'1990-01-01',N'',N'',N'',N'',NULL,N'Manager',N'Active'),
+(6,N'Employee',N'Demo 6',@Email6,N'disabled',N'',10,25,15,N'2024-02-01',N'1990-01-01',N'',N'',N'',N'',NULL,N'Manager',N'Active'),
+(3,N'Employee',N'Demo 3',@Email3,N'disabled',N'',10,25,12,N'2024-03-01',N'1990-01-01',N'',N'',N'',N'',NULL,N'Manager',N'Active'),
+(7,N'Employee',N'Demo 7',@Email7,N'disabled',N'',10,25,12,N'2024-05-01',N'1990-01-01',N'',N'',N'',N'',NULL,N'Manager',N'Active'),
+(4,N'Employee',N'Demo 4',@Email4,N'disabled',N'',10,25,12,N'2024-07-01',N'1990-01-01',N'',N'',N'',N'',NULL,N'Manager',N'Active');
 SET IDENTITY_INSERT dbo.[User] OFF;
 GO
 SET IDENTITY_INSERT dbo.[AllProjects] ON;
@@ -184,7 +184,7 @@ SET IDENTITY_INSERT dbo.[Activiti] OFF;
 GO
 SET IDENTITY_INSERT dbo.[Organization] ON;
 INSERT dbo.[Organization] ([OrganizationId],[OrganizationName],[OrganizationDescription],[OrganizationAddress],[OrganizationPhone],[OrganizationEmail],[OrganizationLogo]) VALUES
-(4,N'Demo Organization',N'',N'',N'',N'admin@example.invalid',N'');
+(4,N'Demo Organization',N'',N'',N'',@Email1,N'');
 SET IDENTITY_INSERT dbo.[Organization] OFF;
 GO
 SET IDENTITY_INSERT dbo.[GoalTypeList] ON;
@@ -280,7 +280,7 @@ GO
 
 -- Synthetic fixtures for private records. File references intentionally have no payload.
 INSERT dbo.addAdminDocNames (DocName) VALUES ('Handbook'),('Policy');
-INSERT dbo.AdminDocuments (Email,DocName,DocFile) VALUES ('admin@example.invalid','Handbook','');
+INSERT dbo.AdminDocuments (Email,DocName,DocFile) VALUES (@Email1,'Handbook','');
 INSERT dbo.HrmsFm_Admindocuments (UserId,DocumentType,FilePath) VALUES (1,'Policy','');
 INSERT dbo.HrmsFm_EmployeeDocuments (UserId,DocumentName,FilePath) VALUES (3,'Demo document','');
 INSERT dbo.FileUploads (FileName,FilePath,UserId)
@@ -366,12 +366,7 @@ GO
 
 INSERT dbo.HrmsPasswordCredentials (UserId, Email, PasswordHash)
 SELECT u.UserId,u.Email,a.PasswordHash FROM dbo.[User] u JOIN (VALUES
-    ('admin@example.invalid',@admin),
-    ('manager@example.invalid',@manager),
-    ('employee@example.invalid',@employee),
-    ('employee4@example.invalid',@employee4),
-    ('employee5@example.invalid',@employee5),
-    ('employee6@example.invalid',@employee6),
-    ('employee7@example.invalid',@employee7)
-) a(Email,PasswordHash) ON u.Email=a.Email;
+    (1,@Password1),(2,@Password2),(3,@Password3),(4,@Password4),
+    (5,@Password5),(6,@Password6),(7,@Password7)
+) a(UserId,PasswordHash) ON u.UserId=a.UserId;
 IF @@ROWCOUNT <> 7 THROW 51000, 'Expected seven development accounts.', 1;

@@ -16,16 +16,18 @@ try {
     foreach ($file in '01-Schema.sql','02-Routines.sql','03-Seed.sql') {
         Write-Host "Installing $file"
         if ($file -eq '03-Seed.sql') {
+            $index = 0
             foreach ($line in (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'DemoAccounts.txt'))) {
                 $email, $password = $line -split '\s+'
-                $role = $email.Split('@')[0]
+                $index++
+                $null = $cmd.Parameters.AddWithValue("@Email$index",$email)
                 $salt = New-Object byte[] 16
                 $rng.GetBytes($salt)
                 $derive = [Security.Cryptography.Rfc2898DeriveBytes]::new($password,$salt,600000,[Security.Cryptography.HashAlgorithmName]::SHA256)
                 try {
                     $hash = 'pbkdf2-sha256:' + [Convert]::ToBase64String($salt) + ':' + [Convert]::ToBase64String($derive.GetBytes(32))
                 } finally { $derive.Dispose() }
-                $null = $cmd.Parameters.AddWithValue("@$role",$hash)
+                $null = $cmd.Parameters.AddWithValue("@Password$index",$hash)
             }
         }
         $sql = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $PSScriptRoot $file)

@@ -46,14 +46,16 @@ internal static class DevelopmentDatabase
         {
             if (file == "03-Seed.sql")
             {
-                foreach (var line in await File.ReadAllLinesAsync(Path.Combine(directory, "DemoAccounts.txt")))
+                var lines = await File.ReadAllLinesAsync(Path.Combine(directory, "DemoAccounts.txt"));
+                if (lines.Length != 7) throw new InvalidDataException("Expected seven demo accounts.");
+                for (var i = 0; i < lines.Length; i++)
                 {
-                    var fields = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                    var account = fields[0].Split('@')[0];
+                    var fields = lines[i].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                    cmd.Parameters.AddWithValue($"@Email{i + 1}", fields[0]);
                     var password = fields[1];
                     var salt = RandomNumberGenerator.GetBytes(16);
                     var hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, 600000, HashAlgorithmName.SHA256, 32);
-                    cmd.Parameters.AddWithValue("@" + account,
+                    cmd.Parameters.AddWithValue($"@Password{i + 1}",
                         $"pbkdf2-sha256:{Convert.ToBase64String(salt)}:{Convert.ToBase64String(hash)}");
                 }
             }

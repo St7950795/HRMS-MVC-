@@ -1,0 +1,277 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Employee | SmartHR</title>
+	<!-- Favicon -->
+	<link rel="icon" href="/assets/img/favicon.png" type="image/x-icon">
+	<link rel="shortcut icon" href="/assets/img/favicon.png" type="image/x-icon">
+
+	<!-- Bootstrap CSS -->
+	<link rel="stylesheet" href="/assets/css/bootstrap.min.css">
+
+	<!-- Feather CSS -->
+	<link rel="stylesheet" href="/assets/plugins/icons/feather/feather.css">
+
+	<!-- Tabler Icon CSS -->
+	<link rel="stylesheet" href="/assets/plugins/tabler-icons/tabler-icons.css">
+
+	<!-- Select2 CSS -->
+	<link rel="stylesheet" href="/assets/plugins/select2/css/select2.min.css">
+
+	<!-- Fontawesome CSS -->
+	<link rel="stylesheet" href="/assets/plugins/fontawesome/css/fontawesome.min.css">
+	<link rel="stylesheet" href="/assets/plugins/fontawesome/css/all.min.css">
+
+	<!-- Datetimepicker CSS -->
+	<link rel="stylesheet" href="/assets/css/bootstrap-datetimepicker.min.css">
+
+	<!-- Bootstrap Tagsinput CSS -->
+	<link rel="stylesheet" href="/assets/plugins/bootstrap-tagsinput/bootstrap-tagsinput.css">
+
+	<!-- Summernote CSS -->
+	<link rel="stylesheet" href="/assets/plugins/summernote/summernote-lite.min.css">
+
+	<!-- Daterangepikcer CSS -->
+	<link rel="stylesheet" href="/assets/plugins/daterangepicker/daterangepicker.css">
+
+	<!-- Color Picker Css -->
+	<link rel="stylesheet" href="/assets/plugins/flatpickr/flatpickr.min.css">
+	<link rel="stylesheet" href="/assets/plugins/@@simonwep/pickr/themes/nano.min.css">
+
+	<!-- Main CSS -->
+	<link rel="stylesheet" href="/assets/css/style.css">
+    
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+
+	<div id="global-loader">
+		<div class="page-loader"></div>
+	</div>
+
+	<!-- Main Wrapper -->
+	<div class="main-wrapper">
+
+		<!-- Header -->
+		<div class="header">
+			<div class="main-header">
+
+				<div class="header-left">
+					<a href="/Employee" class="logo">
+						<img src="/assets/img/logo.svg" alt="pic">
+					</a>
+					<a href="/Employee" class="dark-logo">
+						<img src="/assets/img/logo-white.svg" alt="Logo">
+					</a>
+				</div>
+
+				<a id="mobile_btn" class="mobile_btn" href="#sidebar">
+					<span class="bar-icon">
+						<span></span>
+						<span></span>
+						<span></span>
+					</span>
+				</a>
+
+				<div class="header-user">
+					<div class="nav user-menu nav-list">
+
+						<div class="me-auto d-flex align-items-center" id="header-search">
+							<a id="toggle_btn" href="javascript:void(0);" class="btn btn-menubar me-1">
+								<i class="ti ti-arrow-bar-to-left"></i>
+							</a>
+							<!-- Search -->
+							<div class="input-group input-group-flat d-inline-flex me-1">
+								<span class="input-icon-addon">
+									<i class="ti ti-search"></i>
+								</span>
+								<input type="text" class="form-control" placeholder="Search in Pulse360">
+								<span class="input-group-text">
+									<kbd>CTRL + / </kbd>
+								</span>
+							</div>
+							<!-- /Search -->
+							<div class="dropdown crm-dropdown">
+								<a href="#" class="btn btn-menubar me-1" data-bs-toggle="dropdown">
+									<i class="ti ti-layout-grid"></i>
+								</a>
+								<div class="dropdown-menu dropdown-lg dropdown-menu-start">
+									<div class="card mb-0 border-0 shadow-none">
+										<div class="card-header">
+											<h4>CRM</h4>
+										</div>
+										<div class="card-body pb-1">
+											<div class="row">
+												<div class="col-sm-6">
+													<a class="d-flex align-items-center justify-content-between p-2 crm-link mb-3">
+														<span class="d-flex align-items-center me-3">
+															<i class="ti ti-user-shield text-default me-2"></i>Contacts
+														</span>
+														<i class="ti ti-arrow-right"></i>
+													</a>
+													<a class="d-flex align-items-center justify-content-between p-2 crm-link mb-3">
+														<span class="d-flex align-items-center me-3">
+															<i class="ti ti-heart-handshake text-default me-2"></i>Deals
+														</span>
+														<i class="ti ti-arrow-right"></i>
+													</a>
+													<a class="d-flex align-items-center justify-content-between p-2 crm-link mb-3">
+														<span class="d-flex align-items-center me-3">
+															<i class="ti ti-timeline-event-text text-default me-2"></i>Pipeline
+														</span>
+														<i class="ti ti-arrow-right"></i>
+													</a>
+												</div>
+												<div class="col-sm-6">
+													<a class="d-flex align-items-center justify-content-between p-2 crm-link mb-3">
+														<span class="d-flex align-items-center me-3">
+															<i class="ti ti-building text-default me-2"></i>Companies
+														</span>
+														<i class="ti ti-arrow-right"></i>
+													</a>
+													<a class="d-flex align-items-center justify-content-between p-2 crm-link mb-3">
+														<span class="d-flex align-items-center me-3">
+															<i class="ti ti-user-check text-default me-2"></i>Leads
+														</span>
+														<i class="ti ti-arrow-right"></i>
+													</a>
+													<a class="d-flex align-items-center justify-content-between p-2 crm-link mb-3">
+														<span class="d-flex align-items-center me-3">
+															<i class="ti ti-activity text-default me-2"></i>Activities
+														</span>
+														<i class="ti ti-arrow-right"></i>
+													</a>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<a class="btn btn-menubar">
+								<i class="ti ti-settings-cog"></i>
+							</a>
+						</div>
+
+						<div class="d-flex align-items-center">
+							<div class="me-1">
+								<a href="#" class="btn btn-menubar btnFullscreen">
+									<i class="ti ti-maximize"></i>
+								</a>
+							</div>
+
+							<div class="dropdown profile-dropdown">
+								<a class="dropdown-toggle d-flex align-items-center"
+								   data-bs-toggle="dropdown">
+									<span class="avatar avatar-sm online">
+										<img src="/assets/img/profiles/avatar-02.jpg" alt="Img" class="img-fluid rounded-circle">
+									</span>
+								</a>
+								<div class="dropdown-menu shadow-none">
+									<div class="card mb-0">
+										<div class="card-header">
+											<div class="d-flex align-items-center">
+												<span class="avatar avatar-lg me-2 avatar-rounded">
+													<img src="/assets/img/profiles/avatar-02.jpg" alt="img">
+												</span>
+												<div>
+													<h5 class="mb-0">@User.Identity!.Name</h5>
+													<p class="fs-12 fw-medium mb-0">@User.FindFirst("email")?.Value</p>
+												</div>
+											</div>
+										</div>
+										<div class="card-body">
+											<a class="dropdown-item d-inline-flex align-items-center p-0 py-2" href="/Employee#my-profile">
+												<i class="ti ti-user-circle me-1"></i>My Profile
+											</a>
+											<a class="dropdown-item d-inline-flex align-items-center p-0 py-2">
+												<i class="ti ti-question-mark me-1"></i>Knowledge Base
+											</a>
+										</div>
+										<div class="dropdown-item d-inline-flex align-items-center p-0 py-2">
+											<button type="submit" form="HrmsLogoutForm" class="btn btn text-danger">
+													<i class="ti ti-power"></i> Logout
+												</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Mobile Menu -->
+				<div class="dropdown mobile-user-menu">
+					<a href="javascript:void(0);" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+						<i class="fa fa-ellipsis-v"></i>
+					</a>
+					<div class="dropdown-menu dropdown-menu-end">
+						<a class="dropdown-item" href="/Employee#my-profile">My Profile</a>
+						<a class="dropdown-item">Settings</a>
+						<button type="submit" form="HrmsLogoutForm" class="dropdown-item">Logout</button>
+					</div>
+				</div>
+				<!-- /Mobile Menu -->
+
+			</div>
+
+		</div>
+		<!-- /Header -->
+		<partial name="_Sidebar" />
+
+        <div class="page-wrapper">
+            <div id="my-profile" class="content">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+	<!-- /Main Wrapper -->
+	<!-- jQuery -->
+	<script src="/assets/js/jquery-3.7.1.min.js"></script>
+
+	<!-- Bootstrap Core JS -->
+	<script src="/assets/js/bootstrap.bundle.min.js"></script>
+
+	<!-- Feather Icon JS -->
+	<script src="/assets/js/feather.min.js"></script>
+
+	<!-- Slimscroll JS -->
+	<script src="/assets/js/jquery.slimscroll.min.js"></script>
+
+	<!-- Chart JS -->
+	<script src="/assets/plugins/apexchart/apexcharts.min.js"></script>
+	<script src="/assets/plugins/apexchart/chart-data.js"></script>
+
+	<!-- Chart JS -->
+	<script src="/assets/plugins/chartjs/chart.min.js"></script>
+	<script src="/assets/plugins/chartjs/chart-data.js"></script>
+
+	<!-- Datetimepicker JS -->
+	<script src="/assets/js/moment.js"></script>
+	<script src="/assets/js/bootstrap-datetimepicker.min.js"></script>
+
+	<!-- Daterangepikcer JS -->
+	<script src="/assets/plugins/daterangepicker/daterangepicker.js"></script>
+
+	<!-- Summernote JS -->
+	<script src="/assets/plugins/summernote/summernote-lite.min.js"></script>
+
+	<!-- Bootstrap Tagsinput JS -->
+	<script src="/assets/plugins/bootstrap-tagsinput/bootstrap-tagsinput.js"></script>
+
+	<!-- Select2 JS -->
+	<script src="/assets/plugins/select2/js/select2.min.js"></script>
+
+	<!-- Color Picker JS -->
+	<script src="/assets/plugins/@@simonwep/pickr/pickr.es5.min.js"></script>
+
+	<!-- Custom JS -->
+	<script src="/assets/js/circle-progress.js"></script>
+	<script src="/assets/js/todo.js"></script>
+	<script src="/assets/js/script.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+

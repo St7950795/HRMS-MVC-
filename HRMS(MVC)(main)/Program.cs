@@ -57,6 +57,8 @@ if (!string.IsNullOrWhiteSpace(id) && !string.IsNullOrWhiteSpace(secret))
         });
 }
 var app = builder.Build();
+if (app.Environment.IsDevelopment())
+    await DevelopmentDatabase.InitializeAsync(app);
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -69,3 +71,4 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllerRoute("default", "{controller=Account}/{action=Login}/{id?}");
 app.Run();
+

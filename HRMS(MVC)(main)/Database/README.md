@@ -19,3 +19,11 @@ If startup fails, check Visual Studio Output for SQL errors and verify LocalDB i
 The snapshot has 65 tables, 221 stored procedures, two functions and 297 rows. Each clone has an independent database. Changes do not sync across machines.
 
 The data preserves project and task assignments, statuses and row counts. Email addresses are preserved. Names, free text, identifiers, dates and working hours have been sanitized. Private records such as payroll, banking, family, performance and employment actions use fictional examples. Document and payslip rows are placeholders without original files. No source passwords or credential hashes are distributed. Date-based dashboard totals may differ from the source.
+
+## SQL reference files and ticket procedures
+
+The 28 original scripts are archived in [Reference](Reference) with their original folder structure. Do not run that folder as a batch. It contains alternate schemas, sample data, submitted drafts and duplicate procedure definitions. Both setup methods run only 01-Schema.sql, 02-Routines.sql and 03-Seed.sql.
+
+The installed procedures use the top-level Reference/Tickets_Procedures.sql definitions where submitted versions differ. GetTicketCategories and InsertTicketCategory use dbo.Categories. Pass the signed-in user's ID as @ActorId for AssignTicketByAdmin, AssignTicketByManager and GetAssignableEmployees, and as @AdminId for InsertTicketByAdmin. Maithali's submitted procedures are installed under the HrmsFm_ prefix.
+
+If an older database already exists, select a new unused database name as described above to install these definitions. Existing databases are never reset or migrated on launch.

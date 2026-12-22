@@ -1,4 +1,4 @@
-﻿CREATE   FUNCTION dbo.HrmsFs_TicketActorRole(@ActorId int)
+CREATE   FUNCTION dbo.HrmsFs_TicketActorRole(@ActorId int)
 RETURNS nvarchar(50)
 AS
 BEGIN
@@ -231,33 +231,25 @@ BEGIN
 END
 GO
 
-CREATE   PROC AssignTicketByAdmin
+CREATE   PROC dbo.AssignTicketByAdmin
     @TicketId INT,
     @AssignedTo INT,
-    @Comment NVARCHAR(MAX)
+    @Comment NVARCHAR(MAX),
+    @ActorId INT
 AS
 BEGIN
-    DECLARE @AdminId INT
-    SELECT TOP 1 @AdminId = UserId FROM [User] WHERE FirstName = 'admin'
-
-    IF @AdminId IS NULL
-        SET @AdminId = @AssignedTo
-
-    EXEC AssignTicket @TicketId, @AssignedTo, @AdminId, @Comment
+    EXEC dbo.AssignTicket @TicketId, @AssignedTo, @ActorId, @Comment
 END
 GO
 
-CREATE   PROC AssignTicketByManager
+CREATE   PROC dbo.AssignTicketByManager
     @TicketId INT,
     @AssignedTo INT,
-    @Comment NVARCHAR(MAX)
+    @Comment NVARCHAR(MAX),
+    @ActorId INT
 AS
 BEGIN
-    DECLARE @ManagerId INT
-    SELECT TOP 1 @ManagerId = UserId FROM [User]
-    WHERE FirstName = 'Krish' AND LastName = 'Kheloji'
-
-    EXEC AssignTicket @TicketId, @AssignedTo, @ManagerId, @Comment
+    EXEC dbo.AssignTicket @TicketId, @AssignedTo, @ActorId, @Comment
 END
 GO
 
@@ -346,21 +338,17 @@ BEGIN
 END;
 GO
 
-CREATE   PROC GetAssignableEmployees
-    @TicketId INT
+CREATE   PROC dbo.GetAssignableEmployees
+    @TicketId INT,
+    @ActorId INT
 AS
 BEGIN
-    DECLARE @ManagerId INT
     DECLARE @SenderId INT
-
-    SELECT TOP 1 @ManagerId = UserId FROM [User]
-    WHERE FirstName = 'Krish' AND LastName = 'Kheloji'
-
     SELECT @SenderId = RaisedBy FROM Tickets WHERE TicketId = @TicketId
 
     SELECT UserId, FirstName + ' ' + LastName AS EmployeeName
     FROM [User]
-    WHERE UserId <> ISNULL(@ManagerId, 0)
+    WHERE UserId <> @ActorId
       AND UserId <> ISNULL(@SenderId, 0)
     ORDER BY FirstName
 END
@@ -624,13 +612,13 @@ BEGIN
 END
 GO
 
-CREATE   PROC GetTicketCategories
+CREATE   PROC dbo.GetTicketCategories
 AS
 BEGIN
     SELECT c.CategoryId, c.CategoryName,
            (SELECT COUNT(*) FROM Tickets t
             WHERE CAST(t.EventCategory AS NVARCHAR(100)) = c.CategoryName) AS TicketCount
-    FROM TicketCategory c
+    FROM dbo.Categories c
     ORDER BY c.CategoryName
 END
 GO
@@ -1945,7 +1933,7 @@ BEGIN
 END
 GO
 
-CREATE   PROC InsertTicketByAdmin
+CREATE   PROC dbo.InsertTicketByAdmin
     @TicketTitle NVARCHAR(200),
     @EventCategory NVARCHAR(100),
     @Subject NVARCHAR(200),
@@ -1953,15 +1941,10 @@ CREATE   PROC InsertTicketByAdmin
     @Priority NVARCHAR(20),
     @Status NVARCHAR(30),
     @Description NVARCHAR(MAX),
+    @AdminId INT,
     @Visibility NVARCHAR(10) = 'Public'
 AS
 BEGIN
-    DECLARE @AdminId INT
-    SELECT TOP 1 @AdminId = UserId FROM [User] WHERE FirstName = 'admin'
-
-    IF @AdminId IS NULL
-        SET @AdminId = @AssignedTo
-
     INSERT INTO Tickets (TicketTitle, EventCategory, Subject, AssignedBy, AssignedTo,
                          TicketDescription, Priority, Status, Visibility, CreatedAt, RaisedBy, AssignedDate)
     VALUES (@TicketTitle, @EventCategory, @Subject, @AdminId, NULLIF(@AssignedTo, 0),
@@ -1981,15 +1964,15 @@ BEGIN
 END
 GO
 
-CREATE   PROC InsertTicketCategory
+CREATE   PROC dbo.InsertTicketCategory
     @CategoryName NVARCHAR(100)
 AS
 BEGIN
-    IF EXISTS (SELECT 1 FROM TicketCategory WHERE CategoryName = @CategoryName)
+    IF EXISTS (SELECT 1 FROM dbo.Categories WHERE CategoryName = @CategoryName)
         SELECT 0 AS Result
     ELSE
     BEGIN
-        INSERT INTO TicketCategory (CategoryName) VALUES (@CategoryName)
+        INSERT INTO dbo.Categories (CategoryName) VALUES (@CategoryName)
         SELECT 1 AS Result
     END
 END

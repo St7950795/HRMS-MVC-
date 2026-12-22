@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+﻿using Microsoft.Data.SqlClient;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 
@@ -41,22 +41,23 @@ internal static class DevelopmentDatabase
         app.Logger.LogInformation("Initializing development database {Database}", name);
         using var transaction = db.BeginTransaction();
         cmd.Transaction = transaction;
-        var accounts = new List<string>();
+        var directory = Path.Combine(app.Environment.ContentRootPath, "Database");
         foreach (var file in new[] { "01-Schema.sql", "02-Routines.sql", "03-Seed.sql" })
         {
             if (file == "03-Seed.sql")
             {
-                foreach (var role in new[] { "Admin", "Manager", "Employee" })
+                foreach (var line in await File.ReadAllLinesAsync(Path.Combine(directory, "DemoAccounts.txt")))
                 {
-                    var password = Convert.ToBase64String(RandomNumberGenerator.GetBytes(18));
+                    var fields = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                    var account = fields[0].Split('@')[0];
+                    var password = fields[1];
                     var salt = RandomNumberGenerator.GetBytes(16);
                     var hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, 600000, HashAlgorithmName.SHA256, 32);
-                    cmd.Parameters.AddWithValue("@" + role,
+                    cmd.Parameters.AddWithValue("@" + account,
                         $"pbkdf2-sha256:{Convert.ToBase64String(salt)}:{Convert.ToBase64String(hash)}");
-                    accounts.Add($"{role.ToLowerInvariant()}@example.invalid  {password}");
                 }
             }
-            var path = Path.Combine(app.Environment.ContentRootPath, "Database", file);
+            var path = Path.Combine(directory, file);
             var sql = await File.ReadAllTextAsync(path);
             foreach (var batch in Regex.Split(sql, @"(?im)^GO[ \t]*\r?$"))
             {
@@ -66,12 +67,7 @@ internal static class DevelopmentDatabase
             }
         }
 
-        var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HRMS");
-        Directory.CreateDirectory(folder);
-        var credentials = Path.Combine(folder, $"{name}-demo.txt");
-        await File.WriteAllLinesAsync(credentials, accounts);
         await transaction.CommitAsync();
-        app.Logger.LogInformation("Local demo sign-in details saved to {File}", credentials);
+        app.Logger.LogInformation("Local demo sign-in details are in Database/DemoAccounts.txt");
     }
 }
-

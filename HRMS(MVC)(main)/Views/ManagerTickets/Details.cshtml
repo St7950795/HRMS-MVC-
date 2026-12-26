@@ -1,0 +1,340 @@
+﻿@using HRMS_MVC__main_.Models
+@model Ticket
+@{
+    ViewData["Title"] = "Ticket Details";
+    TicketResolution resolution = ViewBag.Resolution;
+    List<TicketAttachment> files = ViewBag.Files;
+    List<TicketReply> replies = ViewBag.Replies;
+    List<TicketHistory> history = ViewBag.History;
+    List<TicketEmployee> employees = ViewBag.Employees;
+    bool showAssign = ViewBag.ShowAssign;
+    bool showContinue = ViewBag.ShowContinue;
+    bool showInfo = ViewBag.ShowInfo;
+    bool hasSolution = ViewBag.HasSolution;
+}
+@functions {
+    string ShowDate(string value)
+    {
+        if (value == null || value == "")
+        {
+            return "-";
+        }
+        return value;
+    }
+}
+
+@section Styles {
+    <style>
+        .tk-card {
+            background: #fff;
+            border: 1px solid #E5E7EB;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .tk-card-head {
+            padding: 16px 22px;
+            border-bottom: 1px solid #E5E7EB;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tk-card-title {
+            color: #1E88FF;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .tk-card-body {
+            padding: 18px 22px;
+        }
+
+        .tk-chip {
+            background: #1E88FF;
+            color: #fff;
+            font-weight: 600;
+            font-size: 12px;
+            border-radius: 20px;
+            padding: 5px 16px;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+
+        .tk-subject {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1F2937;
+            margin-right: 8px;
+        }
+
+        .tk-status {
+            border: 1px solid #1F2937;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 2px 8px;
+            vertical-align: middle;
+        }
+
+        .tk-priority {
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 4px;
+            padding: 4px 10px;
+            color: #fff;
+        }
+
+        .tk-High {
+            background: #EF4444;
+        }
+
+        .tk-Medium {
+            background: #F5B400;
+        }
+
+        .tk-Low {
+            background: #10B981;
+        }
+
+        .tk-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            color: #6B7280;
+            margin-top: 10px;
+            font-size: 15px;
+        }
+
+        .tk-description {
+            border-top: 1px solid #E5E7EB;
+            margin-top: 16px;
+            padding-top: 14px;
+            color: #374151;
+            white-space: pre-wrap;
+        }
+
+        .tk-dates {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            margin-top: 14px;
+            font-size: 14px;
+            color: #6B7280;
+        }
+
+            .tk-dates b {
+                color: #1F2937;
+                display: block;
+            }
+
+        .tk-comment {
+            border-top: 1px solid #E5E7EB;
+            padding: 12px 0;
+        }
+
+            .tk-comment:first-child {
+                border-top: 0;
+            }
+
+        .tk-comment-name {
+            font-weight: 700;
+            color: #1F2937;
+        }
+
+        .tk-comment-date {
+            color: #9CA3AF;
+            font-size: 13px;
+        }
+    </style>
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Message"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="d-md-flex d-block align-items-center justify-content-between page-breadcrumb mb-3">
+    <div class="my-auto mb-2">
+        <h2 class="mb-1">Ticket Details</h2>
+        <nav>
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/Manager/Tickets"><i class="ti ti-smart-home"></i></a></li>
+                <li class="breadcrumb-item">Tickets</li>
+                <li class="breadcrumb-item active" aria-current="page">Ticket Details</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="d-flex my-xl-auto right-content align-items-center flex-wrap">
+        <div class="mb-2">
+            <a href="/Manager/Tickets" class="btn btn-primary d-flex align-items-center">
+                <i class="ti ti-arrow-left me-2"></i>Back to Tickets
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="tk-card">
+    <div class="tk-card-head">
+        <span class="tk-card-title">@Model.Subject</span>
+        <span class="tk-priority tk-@Model.Priority">&bull; @Model.Priority</span>
+    </div>
+    <div class="tk-card-body">
+        <span class="tk-chip">@Model.TicketNo</span>
+        <div>
+            <span class="tk-subject">Raised by @Model.RaisedByName</span>
+            <span class="tk-status">&bull; @Model.Status</span>
+        </div>
+        <div class="tk-info">
+            <span>Assigned to @Model.AssignedToName</span>
+            <span>Assigned by @Model.AssignedByName</span>
+            <span>@Model.UpdatedText</span>
+            <span>Comments (@Model.CommentCount)</span>
+        </div>
+
+        <div class="tk-description">@Model.Description</div>
+
+        <div class="tk-dates">
+            <div>Created Date<b>@ShowDate(Model.CreatedAt)</b></div>
+            <div>Assigned Date<b>@ShowDate(Model.AssignedDate)</b></div>
+            <div>Started Date<b>@ShowDate(Model.StartedDate)</b></div>
+            <div>Resolved Date<b>@ShowDate(Model.ResolvedDate)</b></div>
+            <div>Closed Date<b>@ShowDate(Model.ClosedDate)</b></div>
+        </div>
+    </div>
+</div>
+
+@if (showAssign)
+{
+    <div class="tk-card">
+        <div class="tk-card-head"><span class="tk-card-title">Assign Ticket</span></div>
+        <div class="tk-card-body">
+            <form asp-controller="ManagerTickets" asp-action="Assign" asp-route-id="@Model.TicketId" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Assign To</label>
+                    <select name="assignedTo" class="form-select" required>
+                        <option value="">Select Employee</option>
+                        @foreach (TicketEmployee emp in employees)
+                        {
+                            <option value="@emp.UserId">@emp.EmployeeName</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Assignment Comment</label>
+                    <textarea name="comment" class="form-control" rows="2" maxlength="500"
+                              placeholder="Please check and update."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Assign Ticket</button>
+            </form>
+        </div>
+    </div>
+}
+
+@if (showContinue)
+{
+    <div class="tk-card">
+        <div class="tk-card-head"><span class="tk-card-title">Continue Work</span></div>
+        <div class="tk-card-body">
+            <p class="text-muted">The sender rejected the solution. Continue work on this ticket.</p>
+            <form asp-controller="ManagerTickets" asp-action="Continue" asp-route-id="@Model.TicketId" method="post">
+                <button type="submit" class="btn btn-primary">Continue Work</button>
+            </form>
+        </div>
+    </div>
+}
+
+@if (showInfo)
+{
+    <div class="tk-card">
+        <div class="tk-card-body">
+            <span class="text-muted">Status: @Model.Status. The assigned employee and the sender continue from here.</span>
+        </div>
+    </div>
+}
+
+@if (hasSolution)
+{
+    <div class="tk-card">
+        <div class="tk-card-head"><span class="tk-card-title">Solution</span></div>
+        <div class="tk-card-body">
+            <p class="mb-1"><b>Solution:</b> @resolution.Solution</p>
+            <p class="mb-1"><b>Notes:</b> @resolution.ResolutionNotes</p>
+            <p class="mb-0 text-muted">Resolved by @resolution.ResolvedByName on @resolution.ResolvedDate</p>
+        </div>
+    </div>
+}
+
+@if (files.Count > 0)
+{
+    <div class="tk-card">
+        <div class="tk-card-head"><span class="tk-card-title">Attachments</span></div>
+        <div class="tk-card-body">
+            @foreach (TicketAttachment f in files)
+            {
+                <div class="mb-1">
+                    <a href="/@f.FilePath" target="_blank">@f.FileName</a>
+                    <span class="text-muted"> - @f.UploadedDate</span>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<div class="tk-card">
+    <div class="tk-card-head"><span class="tk-card-title">Comments</span></div>
+    <div class="tk-card-body">
+        @foreach (TicketReply r in replies)
+        {
+            <div class="tk-comment">
+                <div class="tk-comment-name">@r.RepliedBy</div>
+                <div class="tk-comment-date">@r.RepliedAt</div>
+                <div>@r.ReplyMessage</div>
+            </div>
+        }
+        @if (replies.Count == 0)
+        {
+            <span class="text-muted">No comments yet</span>
+        }
+    </div>
+</div>
+
+<div class="tk-card">
+    <div class="tk-card-head"><span class="tk-card-title">Status History</span></div>
+    <div class="tk-card-body">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Changed By</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (TicketHistory h in history)
+                {
+                    <tr>
+                        <td>@h.ChangedDate</td>
+                        <td>@h.OldStatus</td>
+                        <td>@h.NewStatus</td>
+                        <td>@h.ChangedByName</td>
+                        <td>@h.Remarks</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

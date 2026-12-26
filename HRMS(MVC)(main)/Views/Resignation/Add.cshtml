@@ -1,0 +1,62 @@
+﻿@using System.Data
+@{
+    ViewData["Title"] = "Add Resignation";
+    DataTable employees = ViewBag.Employees;
+}
+
+<div class="card">
+    <div class="card-header">
+        <h4>Add Resignation</h4>
+    </div>
+
+    <form asp-controller="Resignation" asp-action="Create" method="post">
+        <div class="card-body">
+
+            <div class="mb-3">
+                <label class="form-label">Resigning Employee</label>
+                <select name="userId" class="form-control" required>
+                    <option value="">Select Employee</option>
+                    @foreach (DataRow row in employees.Rows)
+                    {
+                        <option value="@row["UserId"]">@row["FullName"]</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Notice Date</label>
+                <input type="date" name="noticeDate" id="txtNoticeDate" class="form-control" required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Resignation Date</label>
+                <input type="date" name="resignDate" id="txtResignDate" class="form-control" required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Reason</label>
+                <textarea name="reason" class="form-control" rows="3" maxlength="500" required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save</button>
+
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(window).on('load', function () {
+            document.getElementById('txtNoticeDate').addEventListener('change', function () {
+                document.getElementById('txtResignDate').min = this.value;
+            });
+        });
+    </script>
+
+    @if (TempData["Error"] != null)
+    {
+        <script>
+            alert(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Error"]!.ToString())));
+        </script>
+    }
+}

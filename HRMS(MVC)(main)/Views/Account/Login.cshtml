@@ -1,0 +1,147 @@
+﻿@model LoginViewModel
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+	<meta name="description" content="Smarthr - Bootstrap Admin Template">
+	<meta name="keywords" content="admin, estimates, bootstrap, business, html5, responsive, Projects">
+	<meta name="author" content="Dreams technologies - Bootstrap Admin Template">
+	<meta name="robots" content="noindex, nofollow">
+	<title>Sign In</title>
+
+	<!-- Favicon -->
+	<link rel="shortcut icon" type="image/x-icon" href="/assets/img/favicon.png">
+
+	<!-- Apple Touch Icon -->
+	<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png">
+
+	<!-- Bootstrap CSS -->
+	<link rel="stylesheet" href="/assets/css/bootstrap.min.css">
+
+	<!-- Feather CSS -->
+	<link rel="stylesheet" href="/assets/plugins/icons/feather/feather.css">
+
+	<!-- Tabler Icon CSS -->
+	<link rel="stylesheet" href="/assets/plugins/tabler-icons/tabler-icons.css">
+
+	<!-- Fontawesome CSS -->
+	<link rel="stylesheet" href="/assets/plugins/fontawesome/css/fontawesome.min.css">
+	<link rel="stylesheet" href="/assets/plugins/fontawesome/css/all.min.css">
+
+	<!-- Main CSS -->
+	<link rel="stylesheet" href="/assets/css/style.css">
+
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+</head>
+
+<body class="bg-white">
+
+	<div id="global-loader" style="display: none;">
+		<div class="page-loader"></div>
+	</div>
+
+	<!-- Main Wrapper -->
+	<div class="main-wrapper">
+
+		<div class="container-fuild">
+			<div class="w-100 overflow-hidden position-relative flex-wrap d-block vh-100">
+				<div class="row">
+					<div class="col-lg-5">
+						<div class="d-lg-flex align-items-center justify-content-center d-none flex-wrap vh-100 bg-primary-transparent">
+							<div>
+								<img src="/assets/img/bg/authentication-bg-03.svg" alt="Img">
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-7 col-md-12 col-sm-12">
+						<div class="row justify-content-center align-items-center vh-100 overflow-auto flex-wrap">
+							<div class="col-md-7 mx-auto vh-100">
+								<form id="LoginForm" method="post" asp-action="Login" class="vh-100">
+
+									<div class="vh-100 d-flex flex-column justify-content-between p-4 pb-0">
+										<div class=" mx-auto mb-5 text-center">
+											<img src="/assets/img/logo.svg" height="200" width="200"
+												class="img-fluid" alt="Logo">
+										</div>
+										<div class="">
+											<div class="text-center mb-3">
+												<h2 class="mb-2">Sign In</h2>
+											@if (ViewBag.Error != null) {
+												<p class="text-danger" role="alert">@ViewBag.Error</p>
+											}
+												<p class="mb-0">Please enter your details to sign in</p>
+											</div>
+											<div class="mb-3">
+												<label for="EmailAddress" class="form-label">Email Address</label>
+												<div class="input-group">
+													<input asp-for="EmailAddress" autocomplete="username" MaxLength="256" required="required" placeholder="Enter Email ID" class="form-control border-end-0" />
+													<span class="input-group-text border-start-0">
+														<i class="ti ti-mail"></i>
+													</span>
+												</div>
+											</div>
+											<div class="mb-3">
+												<label for="Password" class="form-label">Password</label>
+												<div class="pass-group">
+													<input asp-for="Password"  autocomplete="current-password" MaxLength="1024" required="required" placeholder="Enter Password" class="pass-input form-control" />
+													<span class="ti toggle-password ti-eye-off"></span>
+												</div>
+											</div>
+											<div class="d-flex align-items-center justify-content-between mb-3">
+												<div class="d-flex align-items-center">
+													<div class="form-check form-check-md mb-0">
+														<input asp-for="RememberMe" />
+														<label for="RememberMe" class="form-check-label mt-0">Remember Me</label>
+													</div>
+												</div>
+											</div>
+											<div class="mb-3">
+												<button type="submit" class="btn btn-primary w-100">Sign In</button>
+											</div>
+											<div class="login-or">
+												<span class="span-or">Or</span>
+											</div>
+											<div class="mt-2">
+												<div class="d-flex align-items-center justify-content-center flex-wrap">
+													<a href="/Account/Google" class="br-10 p-2 btn btn-outline-light border d-flex align-items-center justify-content-center">
+														<img class="img-fluid m-1" src="/assets/img/icons/google-logo.svg" alt="">
+														<span>Sign in with Google</span>
+													</a>
+												</div>
+											</div>
+										</div>
+										<div class="mt-5 pb-4 text-center">
+											<p class="mb-0 text-gray-9">Copyright &copy; 2025 - Pulse360</p>
+										</div>
+									</div>
+								</form>
+							</div>
+
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- /Main Wrapper -->
+
+	<!-- jQuery -->
+	<script src="/assets/js/jquery-3.7.1.min.js"></script>
+
+	<!-- Bootstrap Core JS -->
+	<script src="/assets/js/bootstrap.bundle.min.js"></script>
+
+	<!-- Feather Icon JS -->
+	<script src="/assets/js/feather.min.js"></script>
+
+	<!-- Custom JS -->
+	<script src="/assets/js/script.js"></script>
+
+</body>
+
+</html>
+
+

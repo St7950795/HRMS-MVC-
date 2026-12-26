@@ -1,3 +1,9 @@
-﻿@{
-    Layout = "_Layout";
+@{
+    Layout = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value switch
+    {
+        "Admin" => "_AdminLayout",
+        "Manager" => "_ManagerLayout",
+        "Employee" => "_EmployeeLayout",
+        _ => "_Layout"
+    };
 }

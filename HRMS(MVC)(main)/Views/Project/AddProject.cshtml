@@ -1,0 +1,297 @@
+﻿@model HRMS_MVC__main_.Models.ProjectForm
+
+@{
+    bool isEdit = Model.ProjectId.HasValue;
+
+    ViewData["Title"] = isEdit ? "Edit Project" : "Add Project";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="card shadow-sm">
+
+        <div class="card-body p-4">
+
+            <h4 class="fw-bold mb-4">
+                @(isEdit ? "Edit Project" : "Add Project")
+            </h4>
+
+            <form asp-controller="Project"
+                  asp-action="@(isEdit ? "EditProject" : "AddProject")"
+                  asp-route-id="@Model.ProjectId"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <input type="hidden" asp-for="ProjectId" />
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ProjectName"
+                           class="form-label">
+                        Project Name
+                    </label>
+
+                    <input asp-for="ProjectName"
+                           class="form-control" />
+
+                    <span asp-validation-for="ProjectName"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ClientName"
+                           class="form-label">
+                        Client Name
+                    </label>
+
+                    <input asp-for="ClientName"
+                           class="form-control" />
+
+                    <span asp-validation-for="ClientName"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description"
+                           class="form-label">
+                        Description
+                    </label>
+
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="4"></textarea>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="StartDate"
+                           class="form-label">
+                        Start Date
+                    </label>
+
+                    <input asp-for="StartDate"
+                           type="date"
+                           class="form-control" />
+
+                    <span asp-validation-for="StartDate"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="EndDate"
+                           class="form-label">
+                        End Date
+                    </label>
+
+                    <input asp-for="EndDate"
+                           type="date"
+                           class="form-control" />
+
+                    <span asp-validation-for="EndDate"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Priority"
+                           class="form-label">
+                        Priority
+                    </label>
+
+                    <select asp-for="Priority"
+                            class="form-select">
+
+                        <option value="">Select Priority</option>
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+
+                    </select>
+
+                    <span asp-validation-for="Priority"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ProjectValue"
+                           class="form-label">
+                        Project Value
+                    </label>
+
+                    <input asp-for="ProjectValue"
+                           type="number"
+                           min="0"
+                           step="0.01"
+                           class="form-control" />
+
+                    <span asp-validation-for="ProjectValue"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PriceType" class="form-label">
+                        Price Type
+                    </label>
+
+                    <select asp-for="PriceType" class="form-select">
+                        <option value="">Select Currency Type</option>
+                        <option value="INR">INR</option>
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                    </select>
+
+                    <span asp-validation-for="PriceType"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ManagerName"
+                           class="form-label">
+                        Project Manager
+                    </label>
+
+                    <input asp-for="ManagerName"
+                           class="form-control"
+                           placeholder="Enter manager name" />
+
+                    <span asp-validation-for="ManagerName"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Status"
+                           class="form-label">
+                        Status
+                    </label>
+
+                    <select asp-for="Status"
+                            class="form-select">
+
+                        <option value="">Select Status</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+
+                    </select>
+
+                    <span asp-validation-for="Status"
+                          class="text-danger"></span>
+                </div>
+
+                <!-- Team Members -->
+
+                <div class="mb-3">
+
+                    <label class="form-label fw-semibold">
+                        Team Members
+                    </label>
+
+                    <div class="dropdown">
+
+                        <button class="btn btn-outline-secondary dropdown-toggle"
+                                type="button"
+                                id="teamDropdown"
+                                data-bs-toggle="dropdown"
+                                data-bs-auto-close="outside"
+                                aria-expanded="false"
+                                style="background-color:#3b6d7c;
+                            color:white;
+                            padding:10px 18px;">
+
+                            Select Team Members
+
+                        </button>
+
+                        <div class="dropdown-menu p-3 shadow"
+                             aria-labelledby="teamDropdown"
+                             style="max-height:250px;
+                            overflow-y:auto;
+                            min-width:230px;">
+
+                            @foreach (var member in Model.TeamMembers)
+                            {
+                                <div class="form-check mb-2">
+
+                                    <input type="checkbox"
+                                           class="form-check-input"
+                                           name="SelectedMembers"
+                                           value="@member.UserId"
+                                           id="member_@member.UserId"
+                                           checked="@Model.SelectedMembers.Contains(member.UserId)" />
+
+                                    <label class="form-check-label"
+                                           for="member_@member.UserId">
+
+                                        @member.EmployeeName
+
+                                    </label>
+
+                                </div>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Project Logo -->
+
+                <div class="mb-3">
+
+                    <label asp-for="Logo" class="form-label">
+                        Project Logo
+                    </label>
+
+                    <input asp-for="Logo"
+                           type="file"
+                           accept=".jpg,.jpeg,.png"
+                           class="form-control" />
+
+                </div>
+
+                <!-- Project Attachment -->
+
+                <div class="mb-4">
+
+                    <label asp-for="File" class="form-label">
+                        Project Attachment
+                    </label>
+
+                    <input asp-for="File"
+                           type="file"
+                           accept=".pdf,.jpg,.jpeg,.png"
+                           class="form-control" />
+
+                </div>
+
+                <!-- Buttons -->
+
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a asp-controller="Project"
+                       asp-action="ProjectList"
+                       class="btn btn-light border">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn text-white"
+                            style="background-color:#f26522;">
+
+                        @(isEdit ? "Update Project" : "Add Project")
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

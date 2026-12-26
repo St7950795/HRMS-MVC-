@@ -1,0 +1,310 @@
+﻿@model HRMS_MVC__main_.Models.TaskBoardForm
+
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Task Board";
+}
+
+<style>
+    .board-form-page {
+        padding: 24px;
+        background: #f8f9fa;
+        min-height: 100vh;
+    }
+
+    .board-form-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        padding: 26px;
+        box-shadow: 0 2px 5px rgba(0,0,0,.04);
+    }
+
+    .board-form-title {
+        font-size: 25px;
+        font-weight: 700;
+        color: #202c4b;
+        margin-bottom: 24px;
+    }
+
+    .board-form-card .form-label {
+        font-size: 14px;
+        font-weight: 500;
+        color: #6b7280;
+        margin-bottom: 6px;
+    }
+
+    .board-form-card .form-control,
+    .board-form-card .form-select {
+        height: 44px;
+        border: 1px solid #e5e7eb;
+        border-radius: 5px;
+        font-size: 14px;
+        color: #202c4b;
+        background-color: white;
+        padding-left: 12px;
+    }
+
+    .board-form-card .form-control:focus,
+    .board-form-card .form-select:focus {
+        border-color: #f26522;
+        box-shadow: 0 0 0 3px rgba(242,101,34,.1);
+    }
+
+    .board-form-card .form-select:disabled {
+        background-color: #f3f4f6;
+    }
+
+    .board-save-btn {
+        background: #f26522;
+        border: 1px solid #f26522;
+        color: white;
+        padding: 10px 18px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 5px;
+    }
+
+    .board-save-btn:hover {
+        background: #da571b;
+        border-color: #da571b;
+        color: white;
+    }
+
+    .board-form-card .text-danger {
+        font-size: 13px;
+    }
+
+    .board-form-card .input-validation-error {
+        border-color: #dc3545;
+    }
+
+    @@media (max-width: 768px) {
+        .board-form-page {
+            padding: 12px;
+        }
+
+        .board-form-card {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="board-form-page">
+
+    <div class="board-form-card">
+
+        <h2 class="board-form-title">
+            Task Board
+        </h2>
+
+        <form asp-controller="TaskBoard"
+              asp-action="AddTaskBoard"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3">
+            </div>
+
+            <!-- Project Dropdown -->
+            <div class="mb-4">
+
+                <label asp-for="ProjectId" class="form-label">
+                    Project Name
+                </label>
+
+                <select asp-for="ProjectId"
+                        asp-items="@(new SelectList(
+                            ViewBag.Projects,
+                            "ProjectId",
+                            "ProjectName"))"
+                        class="form-select"
+                        required>
+
+                    <option value="">Select Project</option>
+
+                </select>
+
+                <span asp-validation-for="ProjectId"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <!-- Task Dropdown -->
+            <div class="mb-4">
+
+                <label asp-for="TaskId" class="form-label">
+                    Task Name
+                </label>
+
+                <select asp-for="TaskId"
+                        asp-items="@(new SelectList(
+                            ViewBag.Tasks,
+                            "TaskId",
+                            "Title"))"
+                        class="form-select"
+                        required>
+
+                    <option value="">Select Task</option>
+
+                </select>
+
+                <span asp-validation-for="TaskId"
+                      class="text-danger">
+                </span>
+
+                <small id="taskLoadError"
+                       class="text-danger">
+                </small>
+
+            </div>
+
+            <!-- Percentage -->
+            <div class="mb-4">
+
+                <label asp-for="Percentage" class="form-label">
+                    Percentage
+                </label>
+
+                <input asp-for="Percentage"
+                       type="number"
+                       class="form-control"
+                       min="0"
+                       max="100"
+                       required />
+
+                <span asp-validation-for="Percentage"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <!-- Due Date -->
+            <div class="mb-4">
+
+                <label asp-for="DueDate" class="form-label">
+                    Due Date
+                </label>
+
+                <input asp-for="DueDate"
+                       type="date"
+                       asp-format="{0:yyyy-MM-dd}"
+                       class="form-control"
+                       required />
+
+                <span asp-validation-for="DueDate"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <!-- Save Button -->
+            <button type="submit"
+                    class="btn board-save-btn"
+                    id="saveBoard">
+
+                Save
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+    const projectDropdown = document.getElementById("ProjectId");
+    const taskDropdown = document.getElementById("TaskId");
+    const taskLoadError = document.getElementById("taskLoadError");
+    const saveButton = document.getElementById("saveBoard");
+
+    let requestId = 0;
+
+    projectDropdown.addEventListener("change", async function () {
+
+        const projectId = projectDropdown.value;
+        const currentRequest = ++requestId;
+
+        taskLoadError.textContent = "";
+
+        taskDropdown.replaceChildren(
+            new Option("Select Task", "")
+        );
+
+        document.getElementById("Percentage").value = "";
+        document.getElementById("DueDate").value = "";
+
+        if (!projectId) {
+            taskDropdown.disabled = false;
+            saveButton.disabled = false;
+            return;
+        }
+
+        taskDropdown.disabled = true;
+        saveButton.disabled = true;
+
+        taskDropdown.replaceChildren(
+            new Option("Loading...", "")
+        );
+
+        try {
+
+            const response = await fetch(
+                '@Url.Action("GetTasksByProject", "TaskBoard")'
+                + '?projectId=' + encodeURIComponent(projectId)
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to load tasks.");
+            }
+
+            const tasks = await response.json();
+
+            if (currentRequest !== requestId)
+                return;
+
+            taskDropdown.replaceChildren(
+                new Option("Select Task", "")
+            );
+
+            if (tasks.length === 0) {
+
+                taskDropdown.replaceChildren(
+                    new Option("No tasks available", "")
+                );
+
+                return;
+            }
+
+            tasks.forEach(task => {
+
+                taskDropdown.add(
+                    new Option(task.title, task.taskId)
+                );
+
+            });
+
+        } catch (error) {
+
+            if (currentRequest !== requestId)
+                return;
+
+            taskDropdown.replaceChildren(
+                new Option("Select Task", "")
+            );
+
+            taskLoadError.textContent =
+                "Unable to load tasks. Please try again.";
+
+        } finally {
+
+            if (currentRequest === requestId) {
+                taskDropdown.disabled = false;
+                saveButton.disabled = false;
+            }
+        }
+    });
+</script>

@@ -1,0 +1,1003 @@
+﻿@model List<HRMS_MVC__main_.Models.TaskBoardProject>
+
+@{
+    ViewData["Title"] = "Task Board";
+
+    var statuses = ViewBag.Statuses as List<string>
+        ?? new List<string> { "Pending", "Inprogress", "Onhold", "Completed" };
+}
+
+<style>
+    .tb-page {
+        padding: 24px;
+        background: #f8f9fa;
+        min-height: 100vh;
+        color: #202c4b;
+    }
+
+        .tb-page h2 {
+            font-size: 25px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .tb-page .breadcrumb {
+            font-size: 13px;
+            margin-bottom: 0;
+        }
+
+            .tb-page .breadcrumb a {
+                color: #6c757d;
+                text-decoration: none;
+            }
+
+    .tb-orange {
+        background: #f26522;
+        border: 1px solid #f26522;
+        color: white;
+        font-size: 14px;
+        font-weight: 500;
+        padding: 10px 16px;
+        border-radius: 6px;
+    }
+
+        .tb-orange:hover {
+            background: #da571b;
+            border-color: #da571b;
+            color: white;
+        }
+
+    .tb-white-btn {
+        background: white;
+        border: 1px solid #e5e7eb;
+        color: #202c4b;
+        padding: 10px 15px;
+        font-size: 14px;
+        border-radius: 6px;
+    }
+
+        .tb-white-btn:hover {
+            background: #f3f4f6;
+        }
+
+    .tb-project {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 7px;
+        margin-bottom: 24px;
+        box-shadow: 0 1px 3px rgba(0,0,0,.03);
+    }
+
+    .tb-project-header {
+        padding: 18px 24px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .tb-project-name {
+        font-size: 20px;
+        font-weight: 600;
+        color: #111827;
+        margin: 0;
+    }
+
+    .tb-counts {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        font-size: 14px;
+        color: #6b7280;
+    }
+
+        .tb-counts span {
+            padding-right: 15px;
+            border-right: 1px solid #e5e7eb;
+        }
+
+            .tb-counts span:last-child {
+                border-right: none;
+                padding-right: 0;
+            }
+
+        .tb-counts strong {
+            color: #202c4b;
+            font-weight: 500;
+        }
+
+    .tb-search {
+        position: relative;
+        width: 210px;
+        max-width: 100%;
+    }
+
+        .tb-search input {
+            border: 1px solid #e5e7eb;
+            padding: 10px 32px;
+            font-size: 14px;
+            border-radius: 6px;
+        }
+
+        .tb-search i {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        .tb-search input:focus {
+            border-color: #f26522;
+            box-shadow: 0 0 0 2px rgba(242,101,34,.12);
+        }
+
+    .tb-body {
+        padding: 20px;
+    }
+
+    .tb-priority-label {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .tb-priority-group {
+        display: inline-flex;
+        align-items: center;
+        background: #f8f9fa;
+        border: 1px solid #e5e7eb;
+        border-radius: 5px;
+        padding: 4px;
+        gap: 3px;
+    }
+
+    .tb-priority-btn {
+        border: none;
+        background: transparent;
+        padding: 7px 12px;
+        color: #6b7280;
+        font-size: 14px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+        .tb-priority-btn.active {
+            background: white;
+            color: #111827;
+            font-weight: 500;
+            box-shadow: 0 2px 5px rgba(0,0,0,.09);
+        }
+
+        .tb-priority-btn:hover {
+            color: #f26522;
+        }
+
+    .tb-status-filter {
+        width: 160px;
+        font-size: 14px;
+        padding: 10px 35px 10px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+    }
+
+        .tb-status-filter:focus {
+            border-color: #f26522;
+            box-shadow: none;
+        }
+
+    .tb-board {
+        background: #eef1f4;
+        padding: 16px;
+        border-radius: 6px;
+        overflow-x: auto;
+    }
+
+    .tb-board-inner {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(240px, 1fr));
+        gap: 16px;
+        background: white;
+        padding: 16px;
+        border-radius: 6px;
+        min-width: 1040px;
+        align-items: start;
+    }
+
+    .tb-column {
+        min-width: 0;
+    }
+
+    .tb-column-title {
+        background: #f8f9fa;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 600;
+        color: #6b7280;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 4px rgba(0,0,0,.06);
+    }
+
+    .tb-column-body {
+        background: #f8f9fa;
+        padding: 16px;
+        border-radius: 5px;
+        min-height: 155px;
+        box-shadow: 0 2px 5px rgba(0,0,0,.05);
+    }
+
+    .tb-task-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 16px;
+        box-shadow: 0 3px 8px rgba(0,0,0,.08);
+        transition: box-shadow .2s ease;
+    }
+
+        .tb-task-card:hover {
+            box-shadow: 0 5px 14px rgba(0,0,0,.12);
+        }
+
+    .tb-priority-badge {
+        display: inline-block;
+        border: 1px solid #374151;
+        border-radius: 4px;
+        color: #111827;
+        font-size: 11px;
+        font-weight: 500;
+        padding: 3px 8px;
+        background: white;
+    }
+
+    .tb-task-title {
+        font-size: 17px;
+        font-weight: 600;
+        color: #111827;
+        margin: 10px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .tb-menu-btn {
+        border: none;
+        background: transparent;
+        color: #111827;
+        font-size: 19px;
+        padding: 0 4px;
+        line-height: 1;
+    }
+
+    .tb-task-card .progress {
+        height: 10px;
+        border-radius: 20px;
+        background: #e9ecf2;
+        margin-bottom: 10px;
+        position: relative;
+    }
+
+    .tb-task-card .progress-bar {
+        background: #ffc107;
+        border-radius: 20px;
+    }
+
+    .tb-progress-text {
+        position: absolute;
+        inset: 0;
+        text-align: center;
+        font-size: 9px;
+        font-weight: 600;
+        line-height: 10px;
+        color: #374151;
+    }
+
+    .tb-due-date {
+        font-size: 13px;
+        color: #6b7280;
+        margin-bottom: 0;
+    }
+
+        .tb-due-date strong {
+            color: #111827;
+            font-weight: 500;
+        }
+
+    .tb-members {
+        display: flex;
+        align-items: center;
+        border-top: 1px solid #e5e7eb;
+        margin-top: 12px;
+        padding-top: 10px;
+    }
+
+    .tb-member-img {
+        width: 29px;
+        height: 29px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid white;
+        margin-left: -7px;
+    }
+
+        .tb-member-img:first-child {
+            margin-left: 0;
+        }
+
+    .tb-member-more {
+        width: 29px;
+        height: 29px;
+        border-radius: 50%;
+        background: #f26522;
+        color: white;
+        font-size: 11px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border: 2px solid white;
+        margin-left: -7px;
+    }
+
+    .tb-new-task {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        background: white;
+        border: 1px dashed #d1d5db;
+        border-radius: 5px;
+        color: #202c4b;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        padding: 10px;
+        margin-top: 8px;
+    }
+
+        .tb-new-task:hover {
+            color: #f26522;
+            border-color: #f26522;
+            background: #fff7f3;
+        }
+
+    .tb-empty {
+        text-align: center;
+        color: #6b7280;
+        font-size: 14px;
+        margin: 7px 0;
+    }
+
+    .tb-page [hidden] {
+        display: none !important;
+    }
+
+    @@media (max-width: 768px) {
+        .tb-page {
+            padding: 12px;
+        }
+
+        .tb-project-header {
+            padding: 15px;
+        }
+
+        .tb-body {
+            padding: 12px;
+        }
+
+        .tb-board {
+            padding: 10px;
+        }
+
+        .tb-search {
+            width: 100%;
+        }
+
+        .tb-priority-btn {
+            padding: 6px 9px;
+        }
+
+        .tb-counts {
+            gap: 8px;
+            font-size: 12px;
+        }
+
+            .tb-counts span {
+                padding-right: 8px;
+            }
+    }
+
+    @@media print {
+        .tb-actions,
+        .tb-filters,
+        .tb-search,
+        .tb-new-task,
+        .tb-menu-btn {
+            display: none !important;
+        }
+
+        .tb-board {
+            overflow: visible;
+        }
+
+        .tb-board-inner {
+            min-width: 0;
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+</style>
+
+<div class="tb-page">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center
+        flex-wrap gap-3 mb-4">
+
+        <div>
+            <h2>Task Board</h2>
+
+            <nav>
+                <ol class="breadcrumb">
+
+                    <li class="breadcrumb-item">
+                        <a href="/">
+                            <i class="ti ti-smart-home"></i>
+                        </a>
+                    </li>
+
+                    <li class="breadcrumb-item">
+                        Projects
+                    </li>
+
+                    <li class="breadcrumb-item active">
+                        Task Board
+                    </li>
+
+                </ol>
+            </nav>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 tb-actions">
+
+            <!-- Export -->
+            <div class="dropdown">
+
+                <button type="button"
+                        class="btn tb-white-btn dropdown-toggle"
+                        data-bs-toggle="dropdown">
+
+                    <i class="ti ti-file-export me-1"></i>
+                    Export
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-end">
+
+                    <li>
+                        <button type="button"
+                                class="dropdown-item"
+                                onclick="window.print()">
+
+                            <i class="ti ti-file-type-pdf me-2"></i>
+                            Print / Save as PDF
+                        </button>
+                    </li>
+
+                    <li>
+                        <button type="button"
+                                class="dropdown-item"
+                                onclick="exportTaskBoard()">
+
+                            <i class="ti ti-file-type-xls me-2"></i>
+                            Export CSV (Excel)
+                        </button>
+                    </li>
+
+                </ul>
+            </div>
+
+            <!-- Add New Board -->
+            <a asp-controller="TaskBoard"
+               asp-action="AddTaskBoard"
+               class="btn tb-orange">
+
+                <i class="ti ti-circle-plus me-1"></i>
+                Add New Board
+            </a>
+
+            <!-- Collapse -->
+            <button type="button"
+                    class="btn tb-white-btn"
+                    id="collapseBoard"
+                    aria-label="Collapse task boards"
+                    aria-expanded="true">
+
+                <i class="ti ti-chevrons-up"></i>
+            </button>
+
+        </div>
+    </div>
+
+    <!-- Success Message -->
+    @if (TempData["success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            @TempData["success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    @if (TempData["error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["error"]
+        </div>
+    }
+
+    <!-- No Projects -->
+    @if (Model.Count == 0)
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+
+                <h5>No projects found</h5>
+
+                <a asp-controller="TaskBoard"
+                   asp-action="Index"
+                   class="btn tb-orange mt-2">
+                    Show All Projects
+                </a>
+
+            </div>
+        </div>
+    }
+
+    <div id="taskBoardContainer">
+
+        @foreach (var project in Model)
+        {
+            <div class="tb-project"
+                 data-project="@project.ProjectName">
+
+                <!-- Project Header -->
+                <div class="tb-project-header d-flex
+                    justify-content-between align-items-center
+                    flex-wrap gap-3">
+
+                    <h3 class="tb-project-name">
+                        @project.ProjectName
+                    </h3>
+
+                    <div class="d-flex align-items-center
+                        flex-wrap gap-3">
+
+                        <div class="tb-counts">
+
+                            <span>
+                                Total Task :
+                                <strong>@project.TotalTasks</strong>
+                            </span>
+
+                            <span>
+                                Pending :
+                                <strong>@project.PendingTasks</strong>
+                            </span>
+
+                            <span>
+                                Completed :
+                                <strong>@project.CompletedTasks</strong>
+                            </span>
+
+                        </div>
+
+                        <!-- Search Project -->
+                        <form asp-controller="TaskBoard"
+                              asp-action="Index"
+                              method="get"
+                              class="tb-search">
+
+                            <i class="ti ti-search"></i>
+
+                            <input type="search"
+                                   name="searchQuery"
+                                   class="form-control"
+                                   placeholder="Search Project"
+                                   value="@ViewBag.SearchQuery"
+                                   aria-label="Search Project" />
+
+                        </form>
+
+                    </div>
+                </div>
+
+                <div class="tb-body">
+
+                    <!-- Priority and Status Filters -->
+                    <div class="d-flex justify-content-between
+                        align-items-center flex-wrap
+                        gap-3 mb-3 tb-filters">
+
+                        <div class="d-flex align-items-center gap-2">
+
+                            <span class="tb-priority-label">
+                                Priority
+                            </span>
+
+                            <div class="tb-priority-group">
+
+                                @foreach (var priority in new[]
+                                          { "All", "High", "Medium", "Low" })
+                                {
+                                    <button type="button"
+                                            class="tb-priority-btn
+                                        @(priority == "All" ? "active" : "")"
+                                            data-priority="@priority">
+
+                                        @priority
+
+                                    </button>
+                                }
+
+                            </div>
+                        </div>
+
+                        <select class="form-select tb-status-filter"
+                                aria-label="Filter by status">
+
+                            <option value="">Select Status</option>
+
+                            @foreach (var status in statuses)
+                            {
+                                <option value="@status">
+                                    @status
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <!-- Kanban Board -->
+                    <div class="tb-board">
+
+                        <div class="tb-board-inner">
+
+                            @foreach (var status in statuses)
+                            {
+                                var statusTasks = project.Tasks
+                                    .Where(t => string.Equals(
+                                        t.Status.Replace(" ", ""),
+                                        status.Replace(" ", ""),
+                                        StringComparison.OrdinalIgnoreCase))
+                                    .ToList();
+
+                                <div class="tb-column"
+                                     data-status="@status">
+
+                                    <div class="tb-column-title">
+                                        @status
+                                    </div>
+
+                                    <div class="tb-column-body">
+
+                                        @foreach (var task in statusTasks)
+                                        {
+                                            var percentage =
+                                                Math.Clamp(task.Percentage, 0, 100);
+
+                                            <div class="tb-task-card"
+                                                 data-priority="@task.Priority"
+                                                 data-status="@status"
+                                                 data-title="@task.Title"
+                                                 data-percentage="@percentage"
+                                                 data-date="@(task.BoardDueDate?.ToString("dd MMM yyyy"))">
+
+                                                <!-- Priority and Menu -->
+                                                <div class="d-flex
+                                                    justify-content-between
+                                                    align-items-center">
+
+                                                    <span class="tb-priority-badge">
+                                                        @task.Priority
+                                                    </span>
+
+                                                    <div class="dropdown">
+
+                                                        <button type="button"
+                                                                class="tb-menu-btn"
+                                                                data-bs-toggle="dropdown"
+                                                                aria-label="Task options">
+
+                                                            <i class="ti ti-dots-vertical"></i>
+
+                                                        </button>
+
+                                                        <ul class="dropdown-menu dropdown-menu-end">
+
+                                                            <li>
+                                                                <a asp-controller="TaskBoard"
+                                                                   asp-action="AddTaskBoard"
+                                                                   asp-route-projectId="@project.ProjectId"
+                                                                   asp-route-taskId="@task.TaskId"
+                                                                   class="dropdown-item">
+
+                                                                    <i class="ti ti-edit me-2"></i>
+                                                                    Update Progress
+                                                                </a>
+                                                            </li>
+
+                                                        </ul>
+
+                                                    </div>
+                                                </div>
+
+                                                <!-- Task Title -->
+                                                <h6 class="tb-task-title">
+                                                    @task.Title
+                                                </h6>
+
+                                                <!-- Progress Bar -->
+                                                <div class="progress"
+                                                     role="progressbar"
+                                                     aria-label="Task progress"
+                                                     aria-valuenow="@percentage"
+                                                     aria-valuemin="0"
+                                                     aria-valuemax="100">
+
+                                                    <div class="progress-bar"
+                                                         style="width: @(percentage)%;">
+                                                    </div>
+
+                                                    <span class="tb-progress-text">
+                                                        @(percentage)%
+                                                    </span>
+
+                                                </div>
+
+                                                <!-- Due Date -->
+                                                <p class="tb-due-date">
+
+                                                    Due on:
+
+                                                    <strong>
+                                                        @(task.BoardDueDate?.ToString("dd MMM yyyy") ?? "N/A")
+                                                    </strong>
+
+                                                </p>
+
+                                                <!-- Member Profile Pictures -->
+                                                <!-- Member Profile Pictures -->
+                                                @if (task.Members != null && task.Members.Any())
+                                                {
+                                                    <div class="tb-members">
+
+                                                        @foreach (var pic in task.Members.Take(3))
+                                                        {
+                                                            <img src="@Url.Content("~/" + pic.TrimStart('/'))"
+                                                                 class="tb-member-img"
+                                                                 style="width:32px; height:32px; border-radius:50%; object-fit:cover;"
+                                                                 alt="Employee" />
+                                                        }
+
+                                                        @if (task.Members.Count > 3)
+                                                        {
+                                                            <span class="tb-member-more">
+                                                                +@(task.Members.Count - 3)
+                                                            </span>
+                                                        }
+
+                                                    </div>
+                                                }
+                                              
+
+                                            </div>
+                                        }
+
+                                        <!-- New Task -->
+                                        <a asp-controller="Task"
+                                           asp-action="Task"
+                                           asp-route-projectId="@project.ProjectId"
+                                           class="tb-new-task">
+
+                                            <i class="ti ti-plus"></i>
+                                            New Task
+
+                                        </a>
+
+                                        <p class="tb-empty"
+                                           hidden="@(statusTasks.Any() ? "hidden" : null)">
+                                            No tasks
+                                        </p>
+
+                                    </div>
+                                </div>
+                            }
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        // Project-wise filters
+        document.querySelectorAll(".tb-project").forEach(project => {
+
+            const priorityButtons =
+                project.querySelectorAll(".tb-priority-btn");
+
+            const statusFilter =
+                project.querySelector(".tb-status-filter");
+
+            const columns =
+                project.querySelectorAll(".tb-column");
+
+            function filterTasks() {
+
+                const selectedPriority = project
+                    .querySelector(".tb-priority-btn.active")
+                    .dataset.priority.toLowerCase();
+
+                const selectedStatus =
+                    statusFilter.value.toLowerCase();
+
+                columns.forEach(column => {
+
+                    const columnStatus =
+                        column.dataset.status.toLowerCase();
+
+                    const cards =
+                        column.querySelectorAll(".tb-task-card");
+
+                    const emptyMessage =
+                        column.querySelector(".tb-empty");
+
+                    let visibleCount = 0;
+
+                    column.hidden =
+                        selectedStatus !== "" &&
+                        columnStatus !== selectedStatus;
+
+                    cards.forEach(card => {
+
+                        const priority =
+                            card.dataset.priority.trim().toLowerCase();
+
+                        const matchesPriority =
+                            selectedPriority === "all" ||
+                            selectedPriority === priority;
+
+                        card.hidden = !matchesPriority;
+
+                        if (matchesPriority) {
+                            visibleCount++;
+                        }
+                    });
+
+                    emptyMessage.hidden = visibleCount > 0;
+                });
+
+                const boardInner =
+                    project.querySelector(".tb-board-inner");
+
+                boardInner.style.gridTemplateColumns =
+                    selectedStatus
+                        ? "minmax(240px, 330px)"
+                        : "";
+
+                boardInner.style.minWidth =
+                    selectedStatus ? "0" : "";
+            }
+
+            priorityButtons.forEach(button => {
+
+                button.addEventListener("click", function () {
+
+                    priorityButtons.forEach(btn =>
+                        btn.classList.remove("active")
+                    );
+
+                    this.classList.add("active");
+
+                    filterTasks();
+                });
+            });
+
+            statusFilter.addEventListener("change", filterTasks);
+        });
+
+        // Collapse / Expand Board
+        const collapseButton =
+            document.getElementById("collapseBoard");
+
+        const boardContainer =
+            document.getElementById("taskBoardContainer");
+
+        collapseButton.addEventListener("click", function () {
+
+            boardContainer.hidden = !boardContainer.hidden;
+
+            this.setAttribute(
+                "aria-expanded",
+                String(!boardContainer.hidden)
+            );
+
+            this.innerHTML = boardContainer.hidden
+                ? '<i class="ti ti-chevrons-down"></i>'
+                : '<i class="ti ti-chevrons-up"></i>';
+        });
+
+    });
+
+    // Export visible tasks to CSV
+    function exportTaskBoard() {
+
+        const rows = [
+            [
+                "Project Name",
+                "Task Name",
+                "Priority",
+                "Status",
+                "Percentage",
+                "Due Date"
+            ]
+        ];
+
+        document.querySelectorAll(".tb-project").forEach(project => {
+
+            const projectName = project.dataset.project;
+
+            project.querySelectorAll(".tb-task-card").forEach(card => {
+
+                if (card.hidden || card.closest(".tb-column").hidden)
+                    return;
+
+                rows.push([
+                    projectName,
+                    card.dataset.title,
+                    card.dataset.priority,
+                    card.dataset.status,
+                    card.dataset.percentage + "%",
+                    card.dataset.date || "N/A"
+                ]);
+            });
+        });
+
+        function escapeCsv(value) {
+
+            let text = String(value ?? "");
+
+            if (/^\s*[=+\-@@]/.test(text)) {
+                text = "'" + text;
+            }
+
+            return '"' + text.replace(/"/g, '""') + '"';
+        }
+
+        const csv = rows
+            .map(row => row.map(escapeCsv).join(","))
+            .join("\r\n");
+
+        const blob = new Blob(
+            ["\uFEFF" + csv],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "TaskBoard.csv";
+        link.click();
+
+        URL.revokeObjectURL(url);
+    }
+</script>

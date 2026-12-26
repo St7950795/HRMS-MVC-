@@ -1,0 +1,587 @@
+﻿@model HRMS_MVC__main_.Models.TaskViewModel
+
+@{
+    ViewData["Title"] = "Tasks";
+}
+
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+<style>
+    .btn-orange {
+        background-color: #f26522;
+        color: white;
+    }
+
+    .btn-orange:hover {
+        background-color: #dc5418;
+        color: white;
+    }
+
+    .task-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    .task-card:hover {
+        border-color: #f26522;
+    }
+
+    .project-logo {
+        width: 60px;
+        height: 60px;
+        object-fit: contain;
+        border-radius: 6px;
+    }
+
+    .task-scroll {
+        max-height: 700px;
+        overflow-y: auto;
+        padding-right: 12px;
+    }
+
+    .priority-group {
+        display: inline-flex;
+        flex-wrap: wrap;
+        padding: 5px;
+        background: #f8f9fa;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+    }
+
+    .priority-btn {
+        border: none;
+        background: transparent;
+        padding: 10px 22px;
+        color: #6c757d;
+        border-radius: 5px;
+    }
+
+    .priority-active {
+        background: white;
+        color: #111827;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .progress-section {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 5px;
+    }
+
+    .task-progress {
+        height: 6px;
+        background: #e9ecef;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .task-progress-bar {
+        background: #2e8bfa;
+        height: 100%;
+        border-radius: 10px;
+    }
+
+    .task-footer {
+        background: #f8f9fa;
+        padding: 12px;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+
+    .task-heading {
+        color: #202c4b;
+        font-weight: 600;
+    }
+
+    .task-summary {
+        background: white;
+        padding: 18px;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    .orange-text {
+        color: #f26522;
+    }
+
+    .completed-badge {
+        background: #fce7f3;
+        color: #db2777;
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+
+    <div class="d-flex justify-content-between
+        align-items-center mb-4">
+
+        <div>
+            <h3 class="fw-bold">Tasks</h3>
+
+            <div class="text-muted">
+                <i class="bi bi-house"></i>
+                / Employee / Tasks
+            </div>
+        </div>
+
+        <a asp-controller="Task"
+           asp-action="AddTask"
+           class="btn btn-orange">
+
+            <i class="bi bi-plus-circle me-1"></i>
+            Add Task
+
+        </a>
+
+    </div>
+
+    <!-- SUCCESS AND ERROR MESSAGES -->
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success">
+            @success
+        </div>
+    }
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger">
+            @error
+        </div>
+    }
+
+    <!-- PRIORITY AND DATE FILTER -->
+
+    <form asp-controller="Task"
+          asp-action="Index"
+          method="get"
+          class="mb-4">
+
+        <div class="d-flex justify-content-between
+            align-items-end flex-wrap gap-3">
+
+            <!-- LEFT SIDE PRIORITY -->
+
+            <div>
+                <label class="form-label fw-bold mb-3">
+                    Priority
+                </label>
+
+                <div>
+                    <div class="priority-group">
+
+                        @foreach (var priority in new[]
+                        {
+                        "All", "High", "Medium", "Low"
+                    })
+                        {
+                            <button type="submit"
+                                    name="priority"
+                                    value="@priority"
+                                    class="priority-btn
+                                @(Model.Priority == priority
+        ? "priority-active" : "")">
+
+                                @priority
+
+                            </button>
+                        }
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT SIDE DATE -->
+
+            <div>
+                <input type="date"
+                       name="dueDate"
+                       value="@Model.DueDate?.ToString("yyyy-MM-dd")"
+                       class="form-control"
+                       style="width:180px; height:45px;"
+                       onchange="this.form.requestSubmit(
+                this.form.querySelector('.priority-active'))" />
+            </div>
+
+        </div>
+
+    </form>
+
+
+    @if (Model.Projects.Count == 0)
+    {
+        <div class="alert alert-info">
+            No projects found.
+        </div>
+    }
+
+    <div class="row g-3">
+
+        <!-- LEFT SIDE PROJECT CARDS -->
+
+        <div class="col-lg-4">
+
+            <div class="task-scroll">
+
+                @foreach (var project in Model.Projects)
+                {
+                    var percentage = project.CompletionPercentage
+                        .ToString("0.##",
+                            System.Globalization.CultureInfo.InvariantCulture);
+
+                    <div class="task-card">
+
+                        <div class="d-flex align-items-center gap-3">
+
+                            @if (!string.IsNullOrWhiteSpace(project.LogoPath)
+      && !project.LogoPath.StartsWith("App_Data/"))
+                            {
+                                var fileName = System.IO.Path.GetFileName(
+                                    project.LogoPath.Replace("\\", "/"));
+
+                                <img src="@Url.Content("~/Content/uploads/" + fileName)"
+                                     class="project-logo"
+                                     alt="@project.ProjectName" />
+                            }
+                            else
+                            {
+                                <div class="project-logo bg-light
+                                    d-flex align-items-center
+                                    justify-content-center">
+
+                                    <i class="bi bi-folder-fill fs-2 orange-text"></i>
+
+                                </div>
+                            }
+
+                            <div>
+
+                                <h6 class="task-heading mb-1">
+
+                                    <a asp-controller="Task"
+                                       asp-action="Index"
+                                       asp-route-projectId="@project.ProjectId"
+                                       asp-route-priority="@Model.Priority"
+                                       asp-route-dueDate="@Model.DueDate?.ToString("yyyy-MM-dd")"
+                                       asp-route-status="@Model.Status"
+                                       class="text-decoration-none text-dark">
+
+                                        @project.ProjectName
+
+                                    </a>
+
+                                </h6>
+
+                                <span class="text-muted">
+
+                                    @project.TotalTasks tasks
+
+                                    <span class="orange-text mx-1">
+                                        ●
+                                    </span>
+
+                                    @project.CompletedTasks Completed
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <hr />
+
+                        <div class="row mb-3">
+
+                            <div class="col-7">
+
+                                <div class="text-muted mb-1">
+                                    Deadline
+                                </div>
+
+                                <div>
+                                    Due on:
+                                    <strong>
+                                        @project.Deadline?.ToString("dd MMM yyyy")
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                            <div class="col-5">
+
+                                <div class="text-muted mb-1">
+                                    Value
+                                </div>
+
+                                <strong>
+                                    @project.ProjectValue.ToString("N2")
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="task-footer">
+
+                            <div class="row align-items-center">
+
+                                <div class="col-6">
+
+                                    <i class="bi bi-clock orange-text me-1"></i>
+
+                                    Total @project.TotalHours.ToString("0") Hrs
+
+                                </div>
+
+                                <div class="col-6">
+
+                                    <small>
+                                        @percentage% Completed
+                                    </small>
+
+                                    <div class="task-progress mt-2">
+
+                                        <div class="task-progress-bar"
+                                             style="width:@(percentage)%;">
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT SIDE TASK DETAILS -->
+
+        <div class="col-lg-8">
+
+            <div class="task-scroll">
+
+                @foreach (var project in Model.Projects)
+                {
+                    var percentage = project.CompletionPercentage
+                        .ToString("0.##",
+                            System.Globalization.CultureInfo.InvariantCulture);
+
+                    var projectTasks = Model.Tasks.FindAll(
+                        t => t.ProjectId == project.ProjectId);
+
+                    <div class="mb-4">
+
+                        <div class="task-card">
+
+                            <h5 class="task-heading mb-3">
+                                @project.ProjectName
+                            </h5>
+
+                            <div class="progress-section">
+
+                                <div class="text-muted mb-1">
+                                    Tasks Done
+                                </div>
+
+                                <h4 class="fw-bold">
+                                    @project.CompletedTasks /
+                                    @project.TotalTasks
+                                </h4>
+
+                                <div class="task-progress mb-2">
+
+                                    <div class="task-progress-bar"
+                                         style="width:@(percentage)%;">
+                                    </div>
+
+                                </div>
+
+                                <span class="text-muted">
+                                    @percentage%
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <!-- EXPANDABLE TASK HEADER -->
+
+                        <div class="task-summary
+                            d-flex justify-content-between
+                            align-items-center flex-wrap gap-2"
+                             data-bs-toggle="collapse"
+                             data-bs-target="#tasks_@project.ProjectId"
+                             role="button">
+
+                            <div>
+
+                                <i class="bi bi-grip-vertical me-2"></i>
+
+                                <i class="bi bi-star-fill text-warning me-2"></i>
+
+                                <strong>
+                                    @project.ProjectName
+                                </strong>
+
+                                <span class="badge bg-light text-dark ms-2">
+
+                                    <i class="bi bi-calendar-date me-1"></i>
+
+                                    @project.Deadline?.ToString("dd MMM yyyy")
+
+                                </span>
+
+                            </div>
+
+                            <div>
+
+                                <span class="badge bg-info me-2">
+                                    @project.TotalTasks tasks
+                                </span>
+
+                                <span class="badge completed-badge">
+                                    ● @project.CompletedTasks
+                                </span>
+
+                                <i class="bi bi-chevron-down ms-2"></i>
+
+                            </div>
+
+                        </div>
+
+                        <!-- INDIVIDUAL TASK TABLE -->
+
+                        <div class="collapse"
+                             id="tasks_@project.ProjectId">
+
+                            <div class="card card-body mt-2">
+
+                                <div class="table-responsive">
+
+                                    <table class="table table-hover
+                                        align-middle mb-0">
+
+                                        <thead class="table-light">
+
+                                            <tr>
+                                                <th>Task Title</th>
+                                                <th>Priority</th>
+                                                <th>Status</th>
+                                                <th>Deadline</th>
+                                                <th>Progress</th>
+                                            </tr>
+
+                                        </thead>
+
+                                        <tbody>
+
+                                            @if (projectTasks.Count == 0)
+                                            {
+                                                <tr>
+                                                    <td colspan="5"
+                                                        class="text-center text-muted">
+
+                                                        No matching tasks found.
+
+                                                    </td>
+                                                </tr>
+                                            }
+
+                                            @foreach (var task in projectTasks)
+                                            {
+                                                var priorityColor = task.Priority switch
+                                                {
+                                                    "High" => "bg-danger",
+                                                    "Medium" => "bg-warning text-dark",
+                                                    "Low" => "bg-success",
+                                                    _ => "bg-secondary"
+                                                };
+
+                                                var statusColor = task.Status switch
+                                                {
+                                                    "Completed" => "bg-success",
+                                                    "Pending" => "bg-warning text-dark",
+                                                    "Inprogress" => "bg-primary",
+                                                    "Onhold" => "bg-danger",
+                                                    _ => "bg-secondary"
+                                                };
+
+                                                var progress = Math.Clamp(
+                                                    task.Percentage, 0m, 100m)
+                                                    .ToString("0.##",
+                                                        System.Globalization.CultureInfo.InvariantCulture);
+
+                                                <tr>
+
+                                                    <td>@task.Title</td>
+
+                                                    <td>
+                                                        <span class="badge @priorityColor">
+                                                            @task.Priority
+                                                        </span>
+                                                    </td>
+
+                                                    <td>
+                                                        <span class="badge @statusColor">
+                                                            @task.Status
+                                                        </span>
+                                                    </td>
+
+                                                    <td>
+                                                        @task.BoardDueDate?.ToString("dd MMM yyyy")
+                                                    </td>
+
+                                                    <td style="min-width:120px;">
+
+                                                        <div class="task-progress">
+
+                                                            <div class="task-progress-bar"
+                                                                 style="width:@(progress)%;">
+                                                            </div>
+
+                                                        </div>
+
+                                                        <small>
+                                                            @progress%
+                                                        </small>
+
+                                                    </td>
+
+                                                </tr>
+                                            }
+
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

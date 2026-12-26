@@ -7,6 +7,9 @@ using System.Security.Claims;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews(o => o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddScoped<ILoginService, LoginService>();
+builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddScoped<ITaskService, TaskService>();
+builder.Services.AddScoped<ITaskBoardService, TaskBoardService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<SessionStore>();
 var auth = builder.Services.AddAuthentication("HRMS").AddCookie("HRMS", options =>

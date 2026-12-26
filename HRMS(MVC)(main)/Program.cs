@@ -1,12 +1,18 @@
+
 using HRMS_MVC__main_.Interface;
 using HRMS_MVC__main_.Service;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
+using System.Data;
+using System.Data.Common;
 using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews(o => o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddScoped<ILoginService, LoginService>();
+builder.Services.AddScoped<ITrainer, TrainerService>();
+builder.Services.AddScoped<ITrainingType, TrainingTypeService>();
+builder.Services.AddScoped<ITraining, TrainingService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<SessionStore>();
 var auth = builder.Services.AddAuthentication("HRMS").AddCookie("HRMS", options =>
@@ -69,6 +75,6 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapControllerRoute("default", "{controller=Account}/{action=Login}/{id?}");
+app.MapControllerRoute("default", "{controller=Training}/{action=Index}/{id?}");
 app.Run();
 

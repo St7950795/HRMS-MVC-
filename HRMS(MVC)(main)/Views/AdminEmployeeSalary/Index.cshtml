@@ -1,0 +1,232 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@using System.Globalization
+@model HRMS.Models.AdminEmployeeSalaryPageViewModel
+@{
+    ViewData["Title"] = "Add Employee Salary";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .salary-form-card {
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            background-color: #ffffff;
+        }
+
+        .salary-field-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        .salary-input-control {
+            height: 42px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #111827;
+            background-color: #ffffff;
+        }
+
+        .salary-section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-top: 10px;
+            margin-bottom: 8px;
+        }
+
+        .salary-calc-box {
+            height: 40px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background-color: #e9ecef !important;
+            color: #111827;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 6px 12px;
+            cursor: not-allowed;
+        }
+
+        .btn-orange-save {
+            background-color: #f26522;
+            border-color: #f26522;
+            color: #ffffff;
+            font-weight: 500;
+            font-size: 14px;
+            padding: 8px 18px;
+            border-radius: 6px;
+        }
+
+        .btn-orange-save:hover {
+            background-color: #d95314;
+            border-color: #d95314;
+            color: #ffffff;
+        }
+    </style>
+}
+
+<div class="card salary-form-card p-4">
+
+    <h4 class="mb-4 fw-semibold">Add Employee Salary</h4>
+
+    @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+    {
+        <div class="alert alert-success d-block">
+            @Model.SuccessMessage
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger d-block">
+            @Model.ErrorMessage
+        </div>
+    }
+
+    <form asp-controller="AdminEmployeeSalary" asp-action="Save" method="post">
+
+        <!-- Select Employee -->
+        <div class="mb-3">
+            <label for="ddlEmployee" class="salary-field-label">Select Employee</label>
+            <select id="ddlEmployee" name="userId"
+                    class="form-select salary-input-control"
+                    onchange="onEmployeeChanged();">
+                <option value="">-- Select Employee --</option>
+                @foreach (var emp in Model.Employees)
+                {
+                    <option value="@emp.UserId" selected="@(Model.SelectedUserId == emp.UserId)">
+                        @emp.EmployeeName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <!-- Total Salary -->
+        <div class="mb-3">
+            <label for="txtTotalSalary" class="salary-field-label">Total Salary</label>
+            <input type="text"
+                   id="txtTotalSalary"
+                   name="totalSalary"
+                   class="form-control salary-input-control"
+                   placeholder=""
+                   value="@Model.TotalSalaryInput"
+                   oninput="calculateLiveSalary();"
+                   onkeyup="calculateLiveSalary();"
+                   onchange="calculateLiveSalary();" />
+        </div>
+
+        <!-- Earnings Section -->
+        <h5 class="salary-section-title">Earnings</h5>
+        <div class="row">
+            @foreach (var item in Model.Earnings)
+            {
+                <div class="col-md-4 mb-3">
+                    <label class="salary-field-label">
+                        @item.EarningName (@item.EarningsPercentage.ToString("0.00")%)
+                    </label>
+                    <input type="text"
+                           class="form-control salary-calc-box"
+                           readonly="readonly"
+                           data-percentage="@item.EarningsPercentage.ToString("0.00", CultureInfo.InvariantCulture)"
+                           value="" />
+                </div>
+            }
+
+            @if (Model.Earnings.Count == 0)
+            {
+                <div class="col-12 mb-2">
+                    <small class="text-muted">No earnings configured in Master Payroll for this employee's department/designation.</small>
+                </div>
+            }
+        </div>
+
+        <!-- Deductions Section -->
+        <h5 class="salary-section-title">Deductions</h5>
+        <div class="row">
+            @foreach (var item in Model.Deductions)
+            {
+                <div class="col-md-4 mb-3">
+                    <label class="salary-field-label">
+                        @item.DeductionsName (@item.DeductionPercentage.ToString("0.00")%)
+                    </label>
+                    <input type="text"
+                           class="form-control salary-calc-box"
+                           readonly="readonly"
+                           data-percentage="@item.DeductionPercentage.ToString("0.00", CultureInfo.InvariantCulture)"
+                           value="" />
+                </div>
+            }
+
+            @if (Model.Deductions.Count == 0)
+            {
+                <div class="col-12 mb-2">
+                    <small class="text-muted">No deductions configured in Master Payroll for this employee's department/designation.</small>
+                </div>
+            }
+        </div>
+
+        <!-- Save Salary Button (Bottom Right) -->
+        <div class="d-flex justify-content-end mt-3">
+            <button type="submit" class="btn btn-orange-save">Save Salary</button>
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <script>
+        function onEmployeeChanged() {
+            var userId = document.getElementById('ddlEmployee').value;
+            var totalSalary = document.getElementById('txtTotalSalary').value.trim();
+
+            var url = '/AdminEmployeeSalary/Index';
+            var params = [];
+            if (userId) {
+                params.push('userId=' + encodeURIComponent(userId));
+            }
+            if (totalSalary) {
+                params.push('totalSalary=' + encodeURIComponent(totalSalary));
+            }
+            if (params.length > 0) {
+                url += '?' + params.join('&');
+            }
+
+            window.location.href = url;
+        }
+
+        function calculateLiveSalary() {
+            var salaryInput = document.getElementById('txtTotalSalary');
+            if (!salaryInput) {
+                return;
+            }
+
+            var rawVal = salaryInput.value.trim();
+            var totalSalary = parseFloat(rawVal);
+            var calcBoxes = document.querySelectorAll('.salary-calc-box');
+
+            for (var i = 0; i < calcBoxes.length; i++) {
+                var box = calcBoxes[i];
+                if (rawVal === '' || isNaN(totalSalary) || totalSalary <= 0) {
+                    box.value = '';
+                } else {
+                    var percentage = parseFloat(box.getAttribute('data-percentage')) || 0;
+                    var calculatedAmount = (totalSalary * percentage) / 100;
+                    box.value = calculatedAmount.toFixed(2);
+                }
+            }
+        }
+
+        window.addEventListener('load', function () {
+            calculateLiveSalary();
+        });
+    </script>
+}

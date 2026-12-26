@@ -1,0 +1,80 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model HRMS.Models.AdminAllocateLeavePageViewModel
+@{
+    ViewData["Title"] = "Allocate Leave Deptwise";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="card p-4">
+
+    <h3 class="text-start mb-4">Allocate Leave Deptwise</h3>
+
+    @if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+    {
+        <div class="alert alert-success d-block">
+            @Model.SuccessMessage
+        </div>
+    }
+
+    <div class="mb-2">
+        <a class="ms-2" href="/AdminDepartmentLeave/Index">View Department Leave Details</a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger d-block">
+            @Model.ErrorMessage
+        </div>
+    }
+
+    <form asp-controller="AdminAllocateLeave" asp-action="Allocate" method="post">
+        <div class="mb-3">
+            <label for="DepartmentId">Select Department</label>
+            <select id="DepartmentId" name="departmentId" class="form-control">
+                <option value="">Select Department</option>
+                @foreach (var dept in Model.Departments)
+                {
+                    <option value="@dept.DepartmentId" selected="@(Model.DepartmentId == dept.DepartmentId)">
+                        @dept.Name
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="LeaveTypeId">Select Leave Type</label>
+            <select id="LeaveTypeId" name="leaveTypeId" class="form-control">
+                <option value="">Select Leave Type</option>
+                @foreach (var lt in Model.LeaveTypes)
+                {
+                    <option value="@lt.LeaveTypeId" selected="@(Model.LeaveTypeId == lt.LeaveTypeId)">
+                        @lt.LeaveType
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="LeavesCount">Number of Leaves Allocated</label>
+            <input type="number"
+                   id="LeavesCount"
+                   name="leavesCount"
+                   class="form-control"
+                   placeholder="Enter number of leaves"
+                   value="@(Model.LeavesCount.HasValue ? Model.LeavesCount.Value.ToString() : "")" />
+        </div>
+
+        <div style="display: flex; justify-content: flex-start; width: 100%;">
+            <button type="submit"
+                    class="btn btn-primary"
+                    style="width: 140px !important; min-width: 140px !important; max-width: 140px !important; display: inline-block !important; flex: 0 0 140px !important;">
+                Allocate Leave
+            </button>
+        </div>
+    </form>
+
+</div>

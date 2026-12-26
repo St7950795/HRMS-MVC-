@@ -1,0 +1,194 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model HRMS.Models.AdminLeaveSettingPageViewModel
+@{
+    ViewData["Title"] = "Manage Leave Settings";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <style>
+        .leave-setting-switch:checked {
+            background-color: #f26522 !important;
+            border-color: #f26522 !important;
+        }
+
+        .leave-setting-switch {
+            cursor: pointer;
+        }
+    </style>
+}
+
+<h2 class="mb-4">Manage Leave Settings</h2>
+
+@if (!string.IsNullOrWhiteSpace(Model.SuccessMessage))
+{
+    <div class="alert alert-success d-block">
+        @Model.SuccessMessage
+    </div>
+}
+
+<div class="mb-3">
+    <a class="ms-2" href="/AdminDepartmentLeave/Index">View Department Leave Details</a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="alert alert-danger d-block">
+        @Model.ErrorMessage
+    </div>
+}
+
+<div class="row">
+    @foreach (var item in Model.LeaveSettings)
+    {
+        var isActive = (item.Status ?? "").Trim().Equals("Active", System.StringComparison.OrdinalIgnoreCase);
+        <div class="col-xl-4 col-md-6">
+            <div class="card">
+                <div class="card-body d-flex align-items-center justify-content-between">
+
+                    <div class="d-flex align-items-center">
+                        <form asp-controller="AdminLeaveSetting" asp-action="ToggleStatus" method="post" class="d-inline">
+                            <input type="hidden" name="leaveTypeId" value="@item.LeaveTypeId" />
+                            <div class="form-check form-check-md form-switch me-1">
+                                <input type="checkbox"
+                                       class="form-check-input leave-setting-switch"
+                                @(isActive ? "checked" : "")
+                                       onchange="this.form.submit();" />
+                            </div>
+                        </form>
+
+                        <h6 class="d-flex align-items-center mb-0">
+                            @item.LeaveType
+                        </h6>
+                    </div>
+
+                    <div class="d-flex align-items-center">
+                        <a href="javascript:void(0);"
+                           class="text-decoration-underline me-2"
+                           data-bs-toggle="modal"
+                           data-bs-target="#add_custom_policy"
+                           data-id="@item.LeaveTypeId"
+                           data-name="@item.LeaveType"
+                           onclick="openCustomPolicyModal(this);">
+                            Custom Policy
+                        </a>
+
+                        <a href="javascript:void(0);"
+                           data-bs-toggle="modal"
+                           data-bs-target="#leave_settings"
+                           data-id="@item.LeaveTypeId"
+                           data-name="@item.LeaveType"
+                           data-status="@item.Status"
+                           onclick="openLeaveSettingsModal(this);">
+                            <i class="ti ti-settings"></i>
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Custom Policy Modal -->
+<div class="modal fade" id="add_custom_policy" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-controller="AdminLeaveSetting" asp-action="SaveCustomPolicy" method="post">
+                <div class="modal-header">
+                    <h4 class="modal-title">Add Custom Policy</h4>
+                    <button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ti ti-x"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="hfPolicyLeaveTypeId" name="leaveTypeId" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Leave Type</label>
+                        <input type="text" id="txtPolicyLeaveTypeName" class="form-control" readonly />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Select Department</label>
+                        <select id="ddlPolicyDepartment" name="departmentId" class="form-control">
+                            <option value="">Select Department</option>
+                            @foreach (var dept in Model.Departments)
+                            {
+                                <option value="@dept.DepartmentId">@dept.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Number of Days</label>
+                        <input type="number" id="txtPolicyLeavesCount" name="leavesCount"
+                               class="form-control" placeholder="Enter number of leaves" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light me-2" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Policy</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- /Custom Policy Modal -->
+<!-- Leave Settings Edit Modal -->
+<div class="modal fade" id="leave_settings" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-controller="AdminLeaveSetting" asp-action="UpdateSettings" method="post">
+                <div class="modal-header">
+                    <h4 class="modal-title">Leave Settings</h4>
+                    <button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ti ti-x"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="hfEditLeaveTypeId" name="leaveTypeId" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Leave Type Name</label>
+                        <input type="text" id="txtEditLeaveType" name="leaveType"
+                               class="form-control" placeholder="Enter Leave Type" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select id="ddlEditStatus" name="status" class="form-control">
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light me-2" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- /Leave Settings Edit Modal -->
+@section Scripts {
+    <script>
+        function openCustomPolicyModal(el) {
+            document.getElementById('hfPolicyLeaveTypeId').value = el.getAttribute('data-id');
+            document.getElementById('txtPolicyLeaveTypeName').value = el.getAttribute('data-name');
+            document.getElementById('ddlPolicyDepartment').value = '';
+            document.getElementById('txtPolicyLeavesCount').value = '';
+        }
+
+        function openLeaveSettingsModal(el) {
+            document.getElementById('hfEditLeaveTypeId').value = el.getAttribute('data-id');
+            document.getElementById('txtEditLeaveType').value = el.getAttribute('data-name');
+            document.getElementById('ddlEditStatus').value = el.getAttribute('data-status');
+        }
+    </script>
+}

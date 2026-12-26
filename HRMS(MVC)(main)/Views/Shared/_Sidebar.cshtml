@@ -9,331 +9,336 @@
         <nav id="sidebar-menu" class="sidebar-menu" aria-label="Main menu">
             <ul>
                 <li class="menu-title"><span>MAIN MENU</span></li>
-                @if (User.IsInRole("Admin")) {
+                @if (User.IsInRole("Admin"))
+                {
                     <li class="submenu">
-						<a href="javascript:void(0);" >
-							<i class="ti ti-smart-home"></i><span>Dashboard</span>
-							<span class="badge badge-danger fs-10 fw-medium text-white p-1">Hot</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value">Admin Dashboard</a></li>
-							<li><a href="#" aria-disabled="true">Organisation List</a></li>
-						</ul>
-					</li>
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<i class="ti ti-users"></i><span>Employees</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li><a href="#" aria-disabled="true">Add Department</a></li>
-							<li><a href="#" aria-disabled="true">Add Role</a></li>
-							<li><a href="#" aria-disabled="true">Add Designation</a></li>
-							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#team-members">Employee List</a></li>
-							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#team-members">Employee Grid</a></li>
-							<li><a href="#" aria-disabled="true">Employee Details</a></li>
-						</ul>
-					</li>
+                        <a href="javascript:void(0);">
+                            <i class="ti ti-smart-home"></i><span>Dashboard</span>
+                            <span class="badge badge-danger fs-10 fw-medium text-white p-1">Hot</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value">Admin Dashboard</a></li>
+                            <li><a href="#" aria-disabled="true">Organisation List</a></li>
+                        </ul>
+                    </li>
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <i class="ti ti-users"></i><span>Employees</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li><a href="#" aria-disabled="true">Add Department</a></li>
+                            <li><a href="#" aria-disabled="true">Add Role</a></li>
+                            <li><a href="#" aria-disabled="true">Add Designation</a></li>
+                            <li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#team-members">Employee List</a></li>
+                            <li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#team-members">Employee Grid</a></li>
+                            <li><a href="#" aria-disabled="true">Employee Details</a></li>
+                        </ul>
+                    </li>
 
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<i class="ti ti-users"></i><span>Events</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li><a href="#" aria-disabled="true">Add  Event</a></li>
-							<li><a href="#" aria-disabled="true">Add Master Event</a></li>
-							<li><a href="#" aria-disabled="true">Event List</a></li>
-							<li><a href="#" aria-disabled="true">Event Calendar</a></li>
-							<li><a href="#" aria-disabled="true">Compact Event Calendar</a></li>
-						</ul>
-					</li>
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <i class="ti ti-users"></i><span>Events</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li><a href="#" aria-disabled="true">Add  Event</a></li>
+                            <li><a href="#" aria-disabled="true">Add Master Event</a></li>
+                            <li><a href="#" aria-disabled="true">Event List</a></li>
+                            <li><a href="#" aria-disabled="true">Event Calendar</a></li>
+                            <li><a href="#" aria-disabled="true">Compact Event Calendar</a></li>
+                        </ul>
+                    </li>
 
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<i class="ti ti-edit"></i><span>Training</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li><a href="#" aria-disabled="true">Training List</a></li>
-							<li><a href="#" aria-disabled="true">Trainers</a></li>
-							<li><a href="#" aria-disabled="true">Training Type</a></li>
-						</ul>
-					</li>
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <i class="ti ti-edit"></i><span>Training</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li><a href="#" aria-disabled="true">Training List</a></li>
+                            <li><a href="#" aria-disabled="true">Trainers</a></li>
+                            <li><a href="#" aria-disabled="true">Training Type</a></li>
+                        </ul>
+                    </li>
 
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<i class="ti ti-file"></i><span>Performance &amp; Goal</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li class="submenu">
-								<a href="javascript:void(0);">Performance <span class="menu-arrow"></span></a>
-								<ul>
-									<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Performance Indicators</a></li>
-									<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Performance Appraisal</a></li>
-									<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Performance Review</a></li>
-								</ul>
-							</li>
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <i class="ti ti-file"></i><span>Performance &amp; Goal</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li class="submenu">
+                                <a href="javascript:void(0);">Performance <span class="menu-arrow"></span></a>
+                                <ul>
+                                    <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Performance Indicators</a></li>
+                                    <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Performance Appraisal</a></li>
+                                    <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Performance Review</a></li>
+                                </ul>
+                            </li>
 
-							<li class="submenu">
-								<a href="javascript:void(0);">Goal <span class="menu-arrow"></span></a>
-								<ul>
-									<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Goal Type</a></li>
-									<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Goal Tracking</a></li>
-								</ul>
-							</li>
-						</ul>
-					</li>
+                            <li class="submenu">
+                                <a href="javascript:void(0);">Goal <span class="menu-arrow"></span></a>
+                                <ul>
+                                    <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Goal Type</a></li>
+                                    <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Goal Tracking</a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
 
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<i class="ti ti-file"></i><span>Master Documents</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li class="submenu">
-								<a href="javascript:void(0);">Add Master Documents <span class="menu-arrow"></span></a>
-								<ul>
-									<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Add Document Name(Admin)</a></li>
-									<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Add Document Name(Employee)</a></li>
-								</ul>
-							</li>
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <i class="ti ti-file"></i><span>Master Documents</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li class="submenu">
+                                <a href="javascript:void(0);">Add Master Documents <span class="menu-arrow"></span></a>
+                                <ul>
+                                    <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Add Document Name(Admin)</a></li>
+                                    <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Add Document Name(Employee)</a></li>
+                                </ul>
+                            </li>
 
-							<li class="submenu">
-								<a href="javascript:void(0);">Master Document List <span class="menu-arrow"></span></a>
-								<ul>
-									<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Admin Document List</a></li>
-									<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Employee Document List</a></li>
-								</ul>
-							</li>
-						</ul>
-					</li>
+                            <li class="submenu">
+                                <a href="javascript:void(0);">Master Document List <span class="menu-arrow"></span></a>
+                                <ul>
+                                    <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Admin Document List</a></li>
+                                    <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Employee Document List</a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
 
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<i class="ti ti-file"></i><span>Documents</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li class="submenu">
-								<a href="javascript:void(0);">Upload Documents <span class="menu-arrow"></span></a>
-								<ul>
-									<li><a href="#" aria-disabled="true">Upload Document</a></li>
-									<li><a href="#" aria-disabled="true">Document List</a></li>
-								</ul>
-							</li>
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <i class="ti ti-file"></i><span>Documents</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li class="submenu">
+                                <a href="javascript:void(0);">Upload Documents <span class="menu-arrow"></span></a>
+                                <ul>
+                                    <li><a href="#" aria-disabled="true">Upload Document</a></li>
+                                    <li><a href="#" aria-disabled="true">Document List</a></li>
+                                </ul>
+                            </li>
 
-							<li class="submenu">
-								<a href="javascript:void(0);">Generate Letter <span class="menu-arrow"></span></a>
-								<ul>
-									<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Generate Offer Letter</a></li>
-									<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Generate Resignation Letter</a></li>
-									<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Generated Letters List</a></li>
-								</ul>
-							</li>
-						</ul>
-					</li>
+                            <li class="submenu">
+                                <a href="javascript:void(0);">Generate Letter <span class="menu-arrow"></span></a>
+                                <ul>
+                                    <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Generate Offer Letter</a></li>
+                                    <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Generate Resignation Letter</a></li>
+                                    <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Generated Letters List</a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
 
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<i class="ti ti-box"></i><span>Projects</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li><a href="#" aria-disabled="true">Projects</a></li>
-							<li><a href="#" aria-disabled="true">Tasks</a></li>
-							<li><a href="#" aria-disabled="true">Task Board</a></li>
-						</ul>
-					</li>
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <i class="ti ti-box"></i><span>Projects</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li><a href="#" aria-disabled="true">Projects</a></li>
+                            <li><a href="#" aria-disabled="true">Tasks</a></li>
+                            <li><a href="#" aria-disabled="true">Task Board</a></li>
+                        </ul>
+                    </li>
 
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<i class="ti ti-user-star "></i><span>Reports</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Employee Report</a></li>
-							<li><a href="#" aria-disabled="true">Attendance Report</a></li>
-							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#leave">Leave Report</a></li>
-							<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">PaySlip Report</a></li>
-							<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Project Report</a></li>
-							<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Task Report</a></li>
-							<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Daily Report</a></li>
-						</ul>
-					</li>
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <i class="ti ti-user-star "></i><span>Reports</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Employee Report</a></li>
+                            <li><a href="#" aria-disabled="true">Attendance Report</a></li>
+                            <li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#leave">Leave Report</a></li>
+                            <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">PaySlip Report</a></li>
+                            <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Project Report</a></li>
+                            <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Task Report</a></li>
+                            <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Daily Report</a></li>
+                        </ul>
+                    </li>
 
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<span><i class="ti ti-file-time"></i>Attendance</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li class="submenu">
-								<a href="javascript:void(0);">Leaves<span class="menu-arrow"></span></a>
-								<ul>
-									<li><a href="#" aria-disabled="true">Add Leave Type</a></li>
-									<li><a href="#" aria-disabled="true">Add Leave</a></li>
-									<li><a href="#" aria-disabled="true">Department Leave Details</a></li>
-									<li><a href="#" aria-disabled="true">Leave Setting</a></li>
-								</ul>
-							</li>
-							<li><a href="#" aria-disabled="true">Attendance (Admin)</a></li>
-							<li><a href="#" aria-disabled="true">Timesheet</a></li>
-						</ul>
-					</li>
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <span><i class="ti ti-file-time"></i>Attendance</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li class="submenu">
+                                <a href="javascript:void(0);">Leaves<span class="menu-arrow"></span></a>
+                                <ul>
+                                    <li><a href="/AdminLeaveType/Index">Add Leave Type</a></li>
+                                    <li><a href="/AdminAllocateLeave/Index">Add Leave</a></li>
+                                    <li><a href="/AdminDepartmentLeave/Index">Department Leave Details</a></li>
+                                    <li><a href="/AdminLeaveSetting/Index">Leave Setting</a></li>
+                                </ul>
+                            </li>
+                            <li><a href="/AdminAttendance/Index">Attendance (Admin)</a></li>
+                            <li><a href="/AdminTimesheet/Index">Timesheet</a></li>
+                        </ul>
+                    </li>
 
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<span><i class="ti ti-cash"></i>Payroll</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li><a href="#" aria-disabled="true">Add Employee Salary</a></li>
-							<li><a href="#" aria-disabled="true">Master Payroll</a></li>
-							<li><a href="#" aria-disabled="true">Employee Salary List</a></li>
-							<li><a href="#" aria-disabled="true">Generate Payslip Monthly</a></li>
-							<li><a href="#" aria-disabled="true">Transaction History</a></li>
-						</ul>
-					</li>
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <span><i class="ti ti-cash"></i>Payroll</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li><a href="/AdminEmployeeSalary/Index">Add Employee Salary</a></li>
+                            <li><a href="/AdminMasterPayroll/Index">Master Payroll</a></li>
+                            <li><a href="/AdminEmployeeSalaryList/Index">Employee Salary List</a></li>
+                            <li><a href="/AdminGeneratePayslips/Index">Generate Payslip Monthly</a></li>
+                            <li><a href="/AdminTransactionHistory/Index">Transaction History</a></li>
+                        </ul>
+                    </li>
 
-					<li><a href="#" aria-disabled="true"><span><i class="ti ti-speakerphone"></i>Promotion</span></a></li>
-					<li><a href="#" aria-disabled="true"><span><i class="ti ti-external-link"></i>Resignation</span></a></li>
-					<li><a href="#" aria-disabled="true"><span><i class="ti ti-circle-x"></i>Termination</span></a></li>
+                    <li><a href="#" aria-disabled="true"><span><i class="ti ti-speakerphone"></i>Promotion</span></a></li>
+                    <li><a href="#" aria-disabled="true"><span><i class="ti ti-external-link"></i>Resignation</span></a></li>
+                    <li><a href="#" aria-disabled="true"><span><i class="ti ti-circle-x"></i>Termination</span></a></li>
 
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<i class="ti ti-headset"></i><span>Help &amp; Supports</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Knowledge Base</a></li>
-							<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Activities</a></li>
-						</ul>
-					</li>
-                } else if (User.IsInRole("Manager")) {
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <i class="ti ti-headset"></i><span>Help &amp; Supports</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Knowledge Base</a></li>
+                            <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Activities</a></li>
+                        </ul>
+                    </li>
+                }
+                else if (User.IsInRole("Manager"))
+                {
                     <li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value"><i class="ti ti-smart-home"></i><span>Dashboard</span></a></li>
                     <li class="submenu">
-						<a href="javascript:void(0);">
-							<i class="ti ti-box"></i><span>Projects</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#projects">Project</a></li>
-							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#tasks">Task</a></li>
-							<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">TaskBoard</a></li>
-						</ul>
-					</li>
+                        <a href="javascript:void(0);">
+                            <i class="ti ti-box"></i><span>Projects</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#projects">Project</a></li>
+                            <li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#tasks">Task</a></li>
+                            <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">TaskBoard</a></li>
+                        </ul>
+                    </li>
 
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<span><i class="ti ti-file-time"></i>Leave</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li class="submenu">
-								<a href="javascript:void(0);">Leaves<span class="menu-arrow"></span></a>
-								<ul>
-									<li><a href="#" aria-disabled="true">Leave Approval</a></li>
-									<li><a href="#" aria-disabled="true">Timesheet Approval</a></li>
-									<li><a href="#" aria-disabled="true">Leave Allocation</a></li>
-								</ul>
-							</li>
-						</ul>
-					</li>
-                } else {
                     <li class="submenu">
-						<a href="javascript:void(0);" >
-							<i class="ti ti-smart-home"></i><span>Dashboard</span>
-							<span class="badge badge-danger fs-10 fw-medium text-white p-1">Hot</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value">Employee Dashboard</a></li>
-						</ul>
-					</li>
+                        <a href="javascript:void(0);">
+                            <span><i class="ti ti-file-time"></i>Leave</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li class="submenu">
+                                <a href="javascript:void(0);">Leaves<span class="menu-arrow"></span></a>
+                                <ul>
+                                    <li><a href="/ManagerLeave/Index">Leave Approval</a></li>
+                                    <li><a href="/ManagerTimeSheet/Index">Timesheet Approval</a></li>
+                                    <li><a href="/ManagerLeaveAllocation/Index">Leave Allocation</a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
+                }
+                else
+                {
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <i class="ti ti-smart-home"></i><span>Dashboard</span>
+                            <span class="badge badge-danger fs-10 fw-medium text-white p-1">Hot</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value">Employee Dashboard</a></li>
+                        </ul>
+                    </li>
 
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<i class="ti ti-users"></i><span>Employees</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#my-profile">User Profile</a></li>
-						</ul>
-					</li>
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <i class="ti ti-users"></i><span>Employees</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#my-profile">User Profile</a></li>
+                        </ul>
+                    </li>
 
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<span><i class="ti ti-file-time"></i>Attendance</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li class="submenu">
-								<a href="javascript:void(0);">Leaves<span class="menu-arrow"></span></a>
-								<ul>
-									<li><a href="#" aria-disabled="true">Apply Leave</a></li>
-									<li><a href="#" aria-disabled="true">Leave Details</a></li>
-								</ul>
-							</li>
-							<li><a href="#">Attendance (Employee)</a></li>
-							<li><a href="#" aria-disabled="true">Timesheet</a></li>
-						</ul>
-					</li>
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <span><i class="ti ti-file-time"></i>Attendance</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li class="submenu">
+                                <a href="javascript:void(0);">Leaves<span class="menu-arrow"></span></a>
+                                <ul>
+                                    <li><a href="/EmployeeLeave/Index">Apply Leave</a></li>
+                                    <li><a href="/EmployeeDepartmentLeave/Index">Leave Details</a></li>
+                                </ul>
+                            </li>
+                            <li><a href="/EmployeeAttendance/Index">Attendance (Employee)</a></li>
+                            <li><a href="/EmployeeTimeSheet/Index">Timesheet</a></li>
+                        </ul>
+                    </li>
 
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<span><i class="ti ti-cash"></i>Payroll</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li><a href="#" aria-disabled="true">Payslip</a></li>
-						</ul>
-					</li>
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <span><i class="ti ti-cash"></i>Payroll</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li><a href="/EmployeePayslip/Index">Payslip</a></li>
+                        </ul>
+                    </li>
 
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<i class=" ti ti-users "></i><span>Calender</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li><a href="#" aria-disabled="true">Events</a></li>
-						</ul>
-					</li>
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <i class=" ti ti-users "></i><span>Calender</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li><a href="#" aria-disabled="true">Events</a></li>
+                        </ul>
+                    </li>
 
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<i class=" ti ti-users "></i><span>Performance</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Performance Review</a></li>
-						</ul>
-					</li>
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <i class=" ti ti-users "></i><span>Performance</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Performance Review</a></li>
+                        </ul>
+                    </li>
 
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<i class="ti ti-file"></i><span>Documents</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Company Letters</a></li>
-							<li><a href="#" aria-disabled="true">My Document</a></li>
-							<li><a href="#" aria-disabled="true">Upload Document</a></li>
-						</ul>
-					</li>
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <i class="ti ti-file"></i><span>Documents</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Company Letters</a></li>
+                            <li><a href="#" aria-disabled="true">My Document</a></li>
+                            <li><a href="#" aria-disabled="true">Upload Document</a></li>
+                        </ul>
+                    </li>
 
-					<li class="submenu">
-						<a href="javascript:void(0);">
-							<i class="ti ti-headset"></i><span>Help &amp; Supports</span>
-							<span class="menu-arrow"></span>
-						</a>
-						<ul>
-							<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Knowledge Base</a></li>
-							<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Activities</a></li>
-						</ul>
-					</li>
+                    <li class="submenu">
+                        <a href="javascript:void(0);">
+                            <i class="ti ti-headset"></i><span>Help &amp; Supports</span>
+                            <span class="menu-arrow"></span>
+                        </a>
+                        <ul>
+                            <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Knowledge Base</a></li>
+                            <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Activities</a></li>
+                        </ul>
+                    </li>
                 }
                 <li class="submenu">
                     <a href="javascript:void(0);">
@@ -345,7 +350,8 @@
                         <li><a href="#" aria-disabled="true">Ticket Details</a></li>
                     </ul>
                 </li>
-                @if (User.Identity!.IsAuthenticated) {
+                @if (User.Identity!.IsAuthenticated)
+                {
                     <li><button type="submit" form="HrmsLogoutForm" class="btn btn text-danger"><i class="ti ti-power"></i> Logout</button></li>
                 }
             </ul>

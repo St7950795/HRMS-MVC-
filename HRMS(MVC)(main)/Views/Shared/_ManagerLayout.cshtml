@@ -272,6 +272,7 @@
 	<script src="/assets/js/todo.js"></script>
 	<script src="/assets/js/script.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
+	<form id="HrmsLogoutForm" asp-controller="Account" asp-action="Logout" method="post" class="d-none"></form>
 </body>
 </html>
 

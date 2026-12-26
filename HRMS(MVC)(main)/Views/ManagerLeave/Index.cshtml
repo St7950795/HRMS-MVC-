@@ -1,0 +1,465 @@
+﻿@model HRMS.Models.ManagerLeavePageViewModel
+@{
+    ViewData["Title"] = "View Leave Requests";
+    Layout = "~/Views/Shared/_ManagerLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/jquery.dataTables.min.css" />
+    <style>
+        .leave-table-wrap {
+            width: 100%;
+            overflow-x: visible;
+        }
+
+        #leaveRequestsTable {
+            width: 100% !important;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        #leaveRequestsTable th,
+        #leaveRequestsTable td {
+            vertical-align: middle;
+            padding: 10px 6px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        #leaveRequestsTable thead th {
+            background-color: #f8f9fa;
+            color: #202c4b;
+            font-weight: 600;
+            white-space: normal;
+            line-height: 1.3;
+        }
+
+        #leaveRequestsTable thead th.sorting,
+        #leaveRequestsTable thead th.sorting_asc,
+        #leaveRequestsTable thead th.sorting_desc {
+            padding-right: 18px !important;
+        }
+
+        #leaveRequestsTable tbody td {
+            color: #6b7280;
+        }
+
+        #leaveRequestsTable .btn {
+            white-space: nowrap;
+        }
+
+        .leave-filter {
+            min-width: 145px;
+            height: 45px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            color: #6b7280;
+            background-color: #fff;
+        }
+
+        .leave-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .leave-status::before {
+            content: "";
+            display: inline-block;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background-color: #fff;
+        }
+
+        .leave-status.approved {
+            color: #fff;
+            background: #03c95a;
+        }
+
+        .leave-status.rejected {
+            color: #fff;
+            background: #e70d0d;
+        }
+
+        .leave-status.pending {
+            color: #fff;
+            background: #f59e0b;
+        }
+
+        .leave-action {
+            display: inline-flex;
+            gap: 5px;
+        }
+
+        .leave-action .btn {
+            padding: 5px 8px;
+            font-size: 12px;
+            border-radius: 5px;
+        }
+
+        #leaveRequestsTable_wrapper {
+            width: 100%;
+        }
+
+        #leaveRequestsTable_wrapper .dt-buttons {
+            display: none !important;
+        }
+
+        #leaveRequestsTable_wrapper .dataTables_length {
+            float: left;
+            margin-bottom: 15px;
+        }
+
+        #leaveRequestsTable_wrapper .dataTables_filter {
+            float: right;
+            text-align: right;
+            margin-bottom: 15px;
+        }
+
+        #leaveRequestsTable_wrapper .dataTables_length label,
+        #leaveRequestsTable_wrapper .dataTables_filter label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 0;
+            white-space: nowrap;
+        }
+
+        #leaveRequestsTable_wrapper .dataTables_filter input {
+            height: 35px;
+            width: 200px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 5px 10px;
+            margin-left: 0;
+        }
+
+        #leaveRequestsTable_wrapper .dataTables_length select {
+            height: 32px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 3px 8px;
+        }
+
+        #leaveRequestsTable_wrapper .dataTables_info {
+            padding-top: 15px;
+        }
+
+        #leaveRequestsTable_wrapper .dataTables_paginate {
+            padding-top: 10px;
+        }
+    </style>
+}
+
+<!-- Breadcrumb -->
+<div class="d-md-flex d-block align-items-center justify-content-between page-breadcrumb mb-3">
+    <div class="my-auto mb-2">
+        <h2 class="mb-1">Leave Requests</h2>
+        <nav>
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="/Manager" aria-label="Dashboard"><i class="ti ti-smart-home"></i></a>
+                </li>
+                <li class="breadcrumb-item">Manager</li>
+                <li class="breadcrumb-item active" aria-current="page">View Leave Requests</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="d-flex my-xl-auto right-content align-items-center flex-wrap">
+        <div class="me-2 mb-2">
+            <div class="dropdown">
+                <a href="javascript:void(0);" class="dropdown-toggle btn btn-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
+                    <i class="ti ti-file-export me-1"></i>Export
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end p-3">
+                    <li>
+                        <a href="javascript:void(0);" class="dropdown-item rounded-1" id="exportPdf">
+                            <i class="ti ti-file-type-pdf me-1"></i>Export as PDF
+                        </a>
+                    </li>
+                    <li>
+                        <a href="javascript:void(0);" class="dropdown-item rounded-1" id="exportExcel">
+                            <i class="ti ti-file-type-xls me-1"></i>Export as Excel
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="head-icons ms-2">
+            <a href="javascript:void(0);" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="Collapse" id="collapse-header">
+                <i class="ti ti-chevrons-up"></i>
+            </a>
+        </div>
+    </div>
+</div>
+<!-- /Breadcrumb -->
+<!-- Message -->
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
+        @Model.Message
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Leaves list -->
+<div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between flex-wrap row-gap-1">
+        <div class="d-flex">
+            <h5 class="me-2">Leave List</h5>
+        </div>
+
+        <!-- Leave Type Filter -->
+        <div class="dropdown me-3">
+            <select id="ddlLeaveType" class="form-select leave-filter">
+                <option value="0">All Leave Types</option>
+                @foreach (var t in Model.LeaveTypes)
+                {
+                    <option value="@t.LeaveTypeId" selected="@(Model.SelectedLeaveTypeId == t.LeaveTypeId)">
+                        @t.LeaveType
+                    </option>
+                }
+            </select>
+        </div>
+
+        <!-- Date Filter -->
+        <div class="dropdown">
+            <select id="startDateSortBy" class="form-select leave-filter">
+                <option value="">Filters</option>
+                <option value="last7days">Last 7 Days</option>
+                <option value="lastMonth">Last Month</option>
+                <option value="today">Today</option>
+                <option value="thisYear">This Year</option>
+                <option value="yesterday">Yesterday</option>
+            </select>
+        </div>
+
+        <!-- Sort Filter -->
+        <div class="dropdown">
+            <select id="ddlSort" class="form-select leave-filter">
+                <option value="ascending">Ascending</option>
+                <option value="descending">Descending</option>
+                <option value="today">Recently Added</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="leave-table-wrap">
+            <table class="table table-bordered mt-4" id="leaveRequestsTable">
+                <thead>
+                    <tr>
+                        <th>Leave ID</th>
+                        <th>Leave Type</th>
+                        <th>Employees</th>
+                        <th>Approved By</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Reason</th>
+                        <th>No of Days</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.LeaveRequests)
+                    {
+                        var statusLower = (item.Status ?? "").Trim().ToLower();
+                        var statusClass = (statusLower == "approved" || statusLower == "rejected")
+                            ? statusLower
+                            : "pending";
+                        <tr>
+                            <td>@item.LeaveRequestId</td>
+                            <td>@item.LeaveType</td>
+                            <td>@item.EmployeeName</td>
+                            <td>@item.ApprovedBy</td>
+                            <td data-order="@item.StartDate.ToString("yyyy-MM-dd")">
+                                @item.StartDate.ToString("dd-MM-yyyy")
+                            </td>
+                            <td data-order="@item.EndDate.ToString("yyyy-MM-dd")">
+                                @item.EndDate.ToString("dd-MM-yyyy")
+                            </td>
+                            <td>@item.Reason</td>
+                            <td>@item.NumberOfDays</td>
+                            <td>
+                                <span class="leave-status @statusClass">@item.Status</span>
+                            </td>
+                            <td>
+                                <div class="leave-action">
+                                    @if (statusLower == "pending")
+                                    {
+                                        <form asp-controller="ManagerLeave" asp-action="Approve" method="post" class="d-inline"
+                                              onsubmit="return confirm('Are you sure you want to approve this leave request?');">
+                                            <input type="hidden" name="leaveRequestId" value="@item.LeaveRequestId" />
+                                            <input type="hidden" name="leaveTypeId" value="@Model.SelectedLeaveTypeId" />
+                                            <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                        </form>
+
+                                        <form asp-controller="ManagerLeave" asp-action="Reject" method="post" class="d-inline"
+                                              onsubmit="return confirm('Are you sure you want to reject this leave request?');">
+                                            <input type="hidden" name="leaveRequestId" value="@item.LeaveRequestId" />
+                                            <input type="hidden" name="leaveTypeId" value="@Model.SelectedLeaveTypeId" />
+                                            <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<!-- /Leaves list -->
+
+<div class="footer d-sm-flex align-items-center justify-content-between border-top bg-white p-3">
+    <p class="mb-0">2014 - 2025 &copy; SmartHR.</p>
+    <p>Designed &amp; Developed By <a href="javascript:void(0);" class="text-primary">Dreams</a></p>
+</div>
+
+@section Scripts {
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.5/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- DataTables Export JS -->
+    <script src="https://cdn.datatables.net/buttons/2.3.6/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.3.6/js/buttons.html5.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            var table = $('#leaveRequestsTable').DataTable({
+                autoWidth: false,
+                pageLength: 10,
+                lengthMenu: [[5, 10, 25, -1], [5, 10, 25, "All"]],
+                order: [],
+                language: {
+                    emptyTable: "No leave requests found."
+                },
+                columnDefs: [
+                    { orderable: false, targets: [9] }
+                ],
+                dom: 'lBfrtip',
+                buttons: [
+                    {
+                        extend: 'pdfHtml5',
+                        text: 'Export as PDF',
+                        className: 'd-none',
+                        title: 'Leave Request Details'
+                    },
+                    {
+                        extend: 'excelHtml5',
+                        text: 'Export as Excel',
+                        className: 'd-none',
+                        title: 'Leave Request Details'
+                    }
+                ]
+            });
+
+            // Export PDF
+            $('#exportPdf').on('click', function() {
+                table.button('.buttons-pdf').trigger();
+            });
+
+            // Export Excel
+            $('#exportExcel').on('click', function() {
+                table.button('.buttons-excel').trigger();
+            });
+
+            // Leave Type Filter
+            $('#ddlLeaveType').on('change', function() {
+                var filterValue = $(this).find('option:selected').text().trim();
+
+                if ($(this).val() === "0" || filterValue === "All Leave Types") {
+                    table.column(1).search('').draw();
+                } else {
+                    table.column(1).search('^' + $.fn.dataTable.util.escapeRegex(filterValue) + '$', true, false).draw();
+                }
+            });
+
+            // Date Filter
+            var selectedDateFilter = '';
+
+            $.fn.dataTable.ext.search.push(function(settings, data) {
+                if (settings.nTable.id !== 'leaveRequestsTable') {
+                    return true;
+                }
+
+                if (!selectedDateFilter) {
+                    return true;
+                }
+
+                var dateText = data[4];
+                var parts = dateText.split('-');
+
+                if (parts.length !== 3) {
+                    return true;
+                }
+
+                var startDate = new Date(
+                    parseInt(parts[2], 10),
+                    parseInt(parts[1], 10) - 1,
+                    parseInt(parts[0], 10)
+                );
+                startDate.setHours(0, 0, 0, 0);
+
+                var today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                var sevenDaysAgo = new Date(today);
+                sevenDaysAgo.setDate(today.getDate() - 7);
+
+                var firstDayLastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+                var lastDayLastMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+
+                var yesterday = new Date(today);
+                yesterday.setDate(today.getDate() - 1);
+
+                switch (selectedDateFilter) {
+                    case 'last7days':
+                        return startDate >= sevenDaysAgo && startDate <= today;
+                    case 'lastMonth':
+                        return startDate >= firstDayLastMonth && startDate <= lastDayLastMonth;
+                    case 'today':
+                        return startDate.getTime() === today.getTime();
+                    case 'thisYear':
+                        return startDate.getFullYear() === today.getFullYear();
+                    case 'yesterday':
+                        return startDate.getTime() === yesterday.getTime();
+                    default:
+                        return true;
+                }
+            });
+
+            $('#startDateSortBy').on('change', function() {
+                selectedDateFilter = $(this).val();
+                table.draw();
+            });
+
+            // Sort Filter
+            $('#ddlSort').on('change', function() {
+                var sortBy = $(this).val();
+
+                if (sortBy === 'ascending') {
+                    table.order([4, 'asc']).draw();
+                } else if (sortBy === 'descending') {
+                    table.order([4, 'desc']).draw();
+                } else if (sortBy === 'today') {
+                    table.order([0, 'desc']).draw();
+                }
+            });
+        });
+    </script>
+}

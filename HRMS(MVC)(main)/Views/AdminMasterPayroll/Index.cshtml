@@ -1,0 +1,513 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model HRMS.Models.AdminMasterPayrollPageViewModel
+@{
+    ViewData["Title"] = "Master Payroll";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/jquery.dataTables.min.css" />
+    <style>
+        .mp-switch-bar {
+            display: inline-flex;
+            gap: 10px;
+            align-items: center;
+            position: relative;
+        }
+
+        .mp-dd-wrap {
+            position: relative;
+            display: inline-block;
+        }
+
+        .mp-tab-btn {
+            height: 38px;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #ffffff;
+            color: #1f2937;
+            border: 1px solid #d1d5db;
+            cursor: pointer;
+        }
+
+        .mp-tab-btn.mp-active {
+            background-color: #215a62 !important;
+            color: #ffffff !important;
+            border-color: #215a62 !important;
+        }
+
+        .mp-dd-list {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            min-width: 170px;
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 6px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            z-index: 9999;
+        }
+
+        .mp-dd-list.mp-open {
+            display: block !important;
+        }
+
+        .mp-dd-list .dropdown-item {
+            display: block;
+            width: 100%;
+            padding: 7px 12px;
+            font-size: 13px;
+            color: #1f2937;
+            text-align: left;
+            background: transparent;
+            border: 0;
+            border-radius: 4px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .mp-dd-list .dropdown-item:hover {
+            background-color: #f3f4f6;
+            color: #f26522;
+        }
+
+        .mp-btn-orange {
+            background-color: #f26522 !important;
+            border-color: #f26522 !important;
+            color: #ffffff !important;
+            font-weight: 500;
+            height: 38px;
+            padding: 6px 14px;
+            border-radius: 6px;
+        }
+
+        .mp-btn-orange:hover {
+            background-color: #d95314 !important;
+            border-color: #d95314 !important;
+            color: #ffffff !important;
+        }
+
+        .mp-action-btn {
+            background: transparent;
+            border: none;
+            color: #4b5563;
+            padding: 3px 5px;
+            cursor: pointer;
+        }
+
+        .mp-action-btn:hover {
+            color: #f26522;
+        }
+
+        #masterPayrollDt_wrapper .dataTables_length {
+            float: left;
+            margin-bottom: 12px;
+        }
+
+        #masterPayrollDt_wrapper .dataTables_filter {
+            float: right;
+            margin-bottom: 12px;
+        }
+
+        #masterPayrollDt_wrapper .dataTables_filter input {
+            height: 34px;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            padding: 4px 10px;
+            margin-left: 6px;
+        }
+
+        #masterPayrollDt_wrapper .dataTables_length select {
+            min-width: 66px;
+            height: 32px;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            padding: 3px 24px 3px 8px;
+            margin: 0 6px;
+        }
+    </style>
+}
+
+<!-- Top Switch Dropdowns + Dynamic Right CTA Button -->
+<div class="d-flex flex-wrap gy-2 justify-content-between align-items-center my-3">
+    <div class="mp-switch-bar">
+        <div class="mp-dd-wrap">
+            <button type="button"
+                    class="dropdown-toggle mp-tab-btn @(Model.IsEarningSection ? "mp-active" : "")"
+                    onclick="toggleMasterDd(event, 'menuEarningGroup');">
+                Earning
+            </button>
+            <div id="menuEarningGroup" class="mp-dd-list">
+                <a class="dropdown-item" href="/AdminMasterPayroll/Index?mode=EarningType">Earning type</a>
+                <a class="dropdown-item" href="/AdminMasterPayroll/Index?mode=Earning">Earning</a>
+            </div>
+        </div>
+
+        <div class="mp-dd-wrap">
+            <button type="button"
+                    class="dropdown-toggle mp-tab-btn @(!Model.IsEarningSection ? "mp-active" : "")"
+                    onclick="toggleMasterDd(event, 'menuDeductionGroup');">
+                Deduction
+            </button>
+            <div id="menuDeductionGroup" class="mp-dd-list">
+                <a class="dropdown-item" href="/AdminMasterPayroll/Index?mode=DeductionType">Deduction type</a>
+                <a class="dropdown-item" href="/AdminMasterPayroll/Index?mode=Deduction">Deduction</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-2">
+        <button type="button" class="btn mp-btn-orange d-flex align-items-center" onclick="openAddModalByMode();">
+            <i class="ti ti-circle-plus me-2"></i>
+            <span>@Model.TopAddText</span>
+        </button>
+    </div>
+</div>
+
+<!-- Message -->
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show mb-3" role="alert">
+        @Model.Message
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Unified Table -->
+<div class="card">
+    <div class="card-body p-3">
+        <div class="table-responsive">
+            <table class="table" id="masterPayrollDt">
+                <thead class="thead-light">
+                    @if (!Model.IsRuleMode)
+                    {
+                        <tr>
+                            <th>Id</th>
+                            <th>@Model.TypeColHeader</th>
+                            <th>Action</th>
+                        </tr>
+                    }
+                    else
+                    {
+                        <tr>
+                            <th>Id</th>
+                            <th>@Model.RuleNameHeader</th>
+                            <th>@Model.RulePctHeader</th>
+                            <th>Department</th>
+                            <th>Designation</th>
+                            <th>Action</th>
+                        </tr>
+                    }
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Rows)
+                    {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td>@item.Name</td>
+                            @if (Model.IsRuleMode)
+                            {
+                                <td>@item.PercentageText</td>
+                                <td>@item.DepartmentName</td>
+                                <td>@item.DesignationName</td>
+                            }
+                            <td>
+                                <button type="button" class="mp-action-btn" title="Edit"
+                                        data-id="@item.Id"
+                                        data-typeid="@item.TypeId"
+                                        data-name="@item.Name"
+                                        data-pct="@item.PercentageText"
+                                        data-deptid="@item.DepartmentId"
+                                        data-desigid="@item.DesignationId"
+                                        onclick="openEditModalByMode(this);">
+                                    <i class="ti ti-edit fs-16"></i>
+                                </button>
+
+                                <form asp-controller="AdminMasterPayroll" asp-action="Delete" method="post" class="d-inline"
+                                      onsubmit="return confirm('Are you sure you want to delete this record?');">
+                                    <input type="hidden" name="mode" value="@Model.CurrentMode" />
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit" class="mp-action-btn" title="Delete">
+                                        <i class="ti ti-trash fs-16"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 1. Add Type Modal -->
+<div class="modal fade" id="addTypeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content">
+            <form asp-controller="AdminMasterPayroll" asp-action="AddType" method="post">
+                <input type="hidden" name="mode" value="@Model.CurrentMode" />
+                <div class="modal-header">
+                    <h4 class="modal-title">@Model.AddTypeModalTitle</h4>
+                    <button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ti ti-x"></i>
+                    </button>
+                </div>
+                <div class="modal-body pb-0">
+                    <div class="mb-3">
+                        <label class="form-label">@Model.AddTypeFieldLabel</label>
+                        <input type="text" id="txtAddTypeName" name="typeName" class="form-control" placeholder="Enter Name" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-white border me-2" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn mp-btn-orange">@Model.AddTypeSubmitText</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 2. Edit Type Modal -->
+<div class="modal fade" id="editTypeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content">
+            <form asp-controller="AdminMasterPayroll" asp-action="EditType" method="post">
+                <input type="hidden" name="mode" value="@Model.CurrentMode" />
+                <input type="hidden" id="hfEditTypeId" name="id" />
+                <div class="modal-header">
+                    <h4 class="modal-title">@Model.EditTypeModalTitle</h4>
+                    <button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ti ti-x"></i>
+                    </button>
+                </div>
+                <div class="modal-body pb-0">
+                    <div class="mb-3">
+                        <label class="form-label">@Model.EditTypeFieldLabel</label>
+                        <input type="text" id="txtEditTypeName" name="typeName" class="form-control" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-white border me-2" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn mp-btn-orange">@Model.EditTypeSubmitText</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Add Rule Modal -->
+<div class="modal fade" id="addRuleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content">
+            <form asp-controller="AdminMasterPayroll" asp-action="AddRule" method="post">
+                <input type="hidden" name="mode" value="@Model.CurrentMode" />
+                <div class="modal-header">
+                    <h4 class="modal-title">@Model.AddRuleModalTitle</h4>
+                    <button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ti ti-x"></i>
+                    </button>
+                </div>
+                <div class="modal-body pb-0">
+                    <div class="mb-3">
+                        <label class="form-label">@Model.AddRuleNameLabel</label>
+                        <select id="ddlAddRuleType" name="typeId" class="form-select">
+                            <option value="">@Model.RuleTypePlaceholder</option>
+                            @foreach (var opt in Model.RuleTypeOptions)
+                            {
+                                <option value="@opt.Id">@opt.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">@Model.AddRulePctLabel</label>
+                        <input type="text" id="txtAddRulePct" name="percentage" class="form-control" placeholder="Enter percentage" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Department</label>
+                        <select id="ddlAddRuleDept" name="departmentId" class="form-select">
+                            <option value="">Select a Department</option>
+                            @foreach (var dept in Model.Departments)
+                            {
+                                <option value="@dept.DepartmentId">@dept.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Designation</label>
+                        <select id="ddlAddRuleDesig" name="designationId" class="form-select">
+                            <option value="">Select a Designation</option>
+                            @foreach (var desig in Model.Designations)
+                            {
+                                <option value="@desig.DesignationId" data-deptid="@desig.DepartmentId">@desig.Name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-white border me-2" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn mp-btn-orange">@Model.AddRuleSubmitText</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 4. Edit Rule Modal -->
+<div class="modal fade" id="editRuleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content">
+            <form asp-controller="AdminMasterPayroll" asp-action="EditRule" method="post">
+                <input type="hidden" name="mode" value="@Model.CurrentMode" />
+                <input type="hidden" id="hfEditRuleId" name="id" />
+                <input type="hidden" id="hfEditRuleDesigId" name="fallbackDesignationId" />
+                <div class="modal-header">
+                    <h4 class="modal-title">@Model.EditRuleModalTitle</h4>
+                    <button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ti ti-x"></i>
+                    </button>
+                </div>
+                <div class="modal-body pb-0">
+                    <div class="mb-3">
+                        <label class="form-label">@Model.EditRuleNameLabel</label>
+                        <select id="ddlEditRuleType" name="typeId" class="form-select">
+                            <option value="">@Model.RuleTypePlaceholder</option>
+                            @foreach (var opt in Model.RuleTypeOptions)
+                            {
+                                <option value="@opt.Id">@opt.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">@Model.EditRulePctLabel</label>
+                        <input type="text" id="txtEditRulePct" name="percentage" class="form-control" placeholder="Enter percentage" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Department</label>
+                        <select id="ddlEditRuleDept" name="departmentId" class="form-select">
+                            <option value="">Select a Department</option>
+                            @foreach (var dept in Model.Departments)
+                            {
+                                <option value="@dept.DepartmentId">@dept.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Designation</label>
+                        <select id="ddlEditRuleDesig" name="designationId" class="form-select">
+                            <option value="">Select a Designation</option>
+                            @foreach (var desig in Model.Designations)
+                            {
+                                <option value="@desig.DesignationId" data-deptid="@desig.DepartmentId">@desig.Name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-white border me-2" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn mp-btn-orange">@Model.EditRuleSubmitText</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.5/js/jquery.dataTables.min.js"></script>
+    <script>
+        var currentMasterMode = '@Model.CurrentMode';
+
+        function toggleMasterDd(e, menuId) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            var targetMenu = document.getElementById(menuId);
+            var allMenus = document.querySelectorAll('.mp-dd-list');
+            for (var i = 0; i < allMenus.length; i++) {
+                if (allMenus[i].id !== menuId) {
+                    allMenus[i].classList.remove('mp-open');
+                }
+            }
+            if (targetMenu) {
+                targetMenu.classList.toggle('mp-open');
+            }
+        }
+
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.mp-dd-wrap')) {
+                var allMenus = document.querySelectorAll('.mp-dd-list');
+                for (var i = 0; i < allMenus.length; i++) {
+                    allMenus[i].classList.remove('mp-open');
+                }
+            }
+        });
+
+        function showBsModal(id) {
+            var el = document.getElementById(id);
+            if (window.bootstrap && window.bootstrap.Modal) {
+                window.bootstrap.Modal.getOrCreateInstance(el).show();
+            } else if (window.jQuery) {
+                window.jQuery("#" + id).modal("show");
+            }
+        }
+
+        function openAddModalByMode() {
+            if (currentMasterMode === 'Earning' || currentMasterMode === 'Deduction') {
+                document.getElementById('ddlAddRuleType').value = '';
+                document.getElementById('txtAddRulePct').value = '';
+                document.getElementById('ddlAddRuleDept').value = '';
+                document.getElementById('ddlAddRuleDesig').value = '';
+                showBsModal('addRuleModal');
+            } else {
+                document.getElementById('txtAddTypeName').value = '';
+                showBsModal('addTypeModal');
+            }
+        }
+
+        function openEditModalByMode(btn) {
+            if (currentMasterMode === 'Earning' || currentMasterMode === 'Deduction') {
+                document.getElementById('hfEditRuleId').value = btn.getAttribute('data-id');
+                document.getElementById('ddlEditRuleType').value = btn.getAttribute('data-typeid');
+                document.getElementById('txtEditRulePct').value = btn.getAttribute('data-pct');
+                document.getElementById('ddlEditRuleDept').value = btn.getAttribute('data-deptid');
+                document.getElementById('hfEditRuleDesigId').value = btn.getAttribute('data-desigid');
+
+                var desigDdl = document.getElementById('ddlEditRuleDesig');
+                var targetDesig = btn.getAttribute('data-desigid');
+                if (desigDdl && targetDesig) {
+                    for (var i = 0; i < desigDdl.options.length; i++) {
+                        if (desigDdl.options[i].value === targetDesig) {
+                            desigDdl.selectedIndex = i;
+                            break;
+                        }
+                    }
+                }
+                showBsModal('editRuleModal');
+            } else {
+                document.getElementById('hfEditTypeId').value = btn.getAttribute('data-id');
+                document.getElementById('txtEditTypeName').value = btn.getAttribute('data-name');
+                showBsModal('editTypeModal');
+            }
+        }
+
+        $(document).ready(function () {
+            var actionColIndex = (currentMasterMode === 'Earning' || currentMasterMode === 'Deduction') ? 5 : 2;
+            $("#masterPayrollDt").DataTable({
+                pageLength: 10,
+                order: [[0, "desc"]],
+                columnDefs: [{ orderable: false, targets: [actionColIndex] }]
+            });
+        });
+    </script>
+}

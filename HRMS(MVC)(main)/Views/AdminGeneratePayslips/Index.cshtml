@@ -1,0 +1,179 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model HRMS.Models.AdminGeneratePayslipsPageViewModel
+@{
+    ViewData["Title"] = "Generate Payslips for All Users";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var months = new[]
+    {
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    };
+}
+
+@section Styles {
+    <style>
+        .gp-outer-wrap {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 48px 15px 30px 15px;
+        }
+
+        .gp-card-box {
+            width: 100%;
+            max-width: 480px;
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 26px 28px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        .gp-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        .gp-control {
+            height: 42px;
+            font-size: 14px;
+            color: #111827;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background-color: #ffffff;
+        }
+
+        .gp-btn-orange {
+            width: 100%;
+            height: 42px;
+            background-color: #f26522 !important;
+            border-color: #f26522 !important;
+            color: #ffffff !important;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+            .gp-btn-orange:hover {
+                background-color: #d95314 !important;
+                border-color: #d95314 !important;
+                color: #ffffff !important;
+            }
+    </style>
+}
+
+<div class="gp-outer-wrap">
+    <div class="gp-card-box">
+
+        @if (!string.IsNullOrWhiteSpace(Model.Message))
+        {
+            <div class="alert alert-info mb-3">
+                @Model.Message
+            </div>
+        }
+
+        <form asp-controller="AdminGeneratePayslips" asp-action="Generate" method="post">
+            <div class="mb-3">
+                <label for="ddlEmployee" class="gp-label">Select Employee</label>
+                <select id="ddlEmployee" name="selectedEmployee" class="form-select gp-control">
+                    <option value="">-- Select Employee --</option>
+                    <option value="0" selected="@(Model.SelectedEmployee == "0")">All Employees</option>
+                    @foreach (var emp in Model.Employees)
+                    {
+                        <option value="@emp.UserId" selected="@(Model.SelectedEmployee == emp.UserId.ToString())">
+                            @emp.EmployeeName
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="ddlMonth" class="gp-label">Select Month</label>
+                <select id="ddlMonth" name="selectedMonth" class="form-select gp-control">
+                    <option value="">-- Select Month --</option>
+                    @foreach (var m in months)
+                    {
+                        <option value="@m" selected="@(Model.SelectedMonth == m)">@m</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label for="txtYear" class="gp-label">Enter Year</label>
+                <input type="text" id="txtYear" name="yearInput" class="form-control gp-control" value="@Model.YearInput" />
+            </div>
+
+            <div>
+                <button type="submit" class="btn gp-btn-orange">
+                    <i class="ti ti-file-text fs-16"></i>
+                    <span>Generate Payslips</span>
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+@if (Model.ShowGeneratedPayslips)
+{
+    <div class="mx-auto mb-4">
+        <h3 class="mb-3">Payslip Details for Selected Period</h3>
+
+        @if (Model.GeneratedPayslips.Count == 0)
+        {
+            <p>No payslips found for the selected employee and period.</p>
+        }
+        else
+        {
+            @foreach (var item in Model.GeneratedPayslips)
+            {
+                <section class="card mb-3">
+                    <div class="card-header">
+                        <h4 class="mb-1">@item.EmployeeName</h4>
+                        <div class="text-muted">Payslip #@item.PayslipId &middot; @item.Month @item.Year</div>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-3">Employee ID</dt>
+                            <dd class="col-sm-3">@item.UserId</dd>
+                            <dt class="col-sm-3">Generated On</dt>
+                            <dd class="col-sm-3">@(item.GeneratedOn.HasValue ? item.GeneratedOn.Value.ToString("dd MMM yyyy HH:mm") : "")</dd>
+                            <dt class="col-sm-3">Department</dt>
+                            <dd class="col-sm-3">@item.DepartmentName</dd>
+                            <dt class="col-sm-3">Designation</dt>
+                            <dd class="col-sm-3">@item.DesignationName</dd>
+                            <dt class="col-sm-3">Email</dt>
+                            <dd class="col-sm-9 text-break">@item.Email</dd>
+                            <dt class="col-sm-3">Salary</dt>
+                            <dd class="col-sm-3">@item.TotalSalary.ToString("N2")</dd>
+                            <dt class="col-sm-3">Net Salary</dt>
+                            <dd class="col-sm-3">@item.NetSalary.ToString("N2")</dd>
+                            <dt class="col-sm-3">Earnings</dt>
+                            <dd class="col-sm-3">
+                                <div style="white-space: pre-line">@item.Earnings</div>
+                                <strong>@item.TotalEarnings.ToString("N2")</strong>
+                            </dd>
+                            <dt class="col-sm-3">Deductions</dt>
+                            <dd class="col-sm-3">
+                                <div style="white-space: pre-line">@item.Deductions</div>
+                                <strong>@item.TotalDeductions.ToString("N2")</strong>
+                            </dd>
+                        </dl>
+                    </div>
+                </section>
+            }
+        }
+    </div>
+}

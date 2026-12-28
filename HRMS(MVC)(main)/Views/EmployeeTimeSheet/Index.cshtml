@@ -1,0 +1,608 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model HRMS_MVC__main_.Models.EmployeeTimesheetPageViewModel
+@{
+    ViewData["Title"] = "Employee Timesheet";
+    Layout = "~/Views/Shared/_EmployeeLayout.cshtml";
+
+    string GetInitials(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "EM";
+        string[] parts = name.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 1)
+            return parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpper();
+        return (parts[0].Substring(0, 1) + parts[parts.Length - 1].Substring(0, 1)).ToUpper();
+    }
+
+    string GetStatusBadgeClass(string? status)
+    {
+        string value = (status ?? "").Trim();
+        if (string.Equals(value, "Approved", StringComparison.OrdinalIgnoreCase))
+            return "ts-badge ts-status-approved";
+        if (string.Equals(value, "Rejected", StringComparison.OrdinalIgnoreCase))
+            return "ts-badge ts-status-rejected";
+        if (string.Equals(value, "Pending Approval", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(value, "Pending", StringComparison.OrdinalIgnoreCase))
+            return "ts-badge ts-status-pending";
+        return "ts-badge ts-status-draft";
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css" />
+
+    <style>
+        .ts-page-wrapper {
+            width: 100%;
+            max-width: 100%;
+            padding: 8px 4px;
+            box-sizing: border-box;
+        }
+
+        .ts-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .ts-page-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #253047;
+            margin: 0;
+        }
+
+        .btn-ts-primary {
+            background-color: #f36b21 !important;
+            border-color: #f36b21 !important;
+            color: #ffffff !important;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 6px;
+        }
+
+            .btn-ts-primary:hover {
+                background-color: #db5a14 !important;
+                border-color: #db5a14 !important;
+            }
+
+        .ts-filter-btn.active-period {
+            background-color: #f36b21 !important;
+            border-color: #f36b21 !important;
+            color: #ffffff !important;
+        }
+
+        .ts-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        }
+
+        .ts-card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: nowrap;
+            gap: 14px;
+        }
+
+        .ts-header-controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .ts-search-input {
+            width: 210px !important;
+            min-width: 160px !important;
+            height: 36px;
+            font-size: 13px;
+            border: 1px solid #dfe3e8;
+            border-radius: 6px;
+            padding: 4px 10px;
+        }
+
+        .ts-sort-select {
+            width: 135px !important;
+            min-width: 125px !important;
+            height: 36px;
+            font-size: 13px;
+            border: 1px solid #dfe3e8;
+            border-radius: 6px;
+            padding: 4px 10px;
+            white-space: nowrap;
+        }
+
+        @@media (max-width: 768px) {
+            .ts-card-header {
+                flex-wrap: wrap;
+            }
+
+            .ts-header-controls {
+                flex-wrap: wrap;
+                width: 100%;
+            }
+
+            .ts-search-input {
+                flex: 1 1 160px;
+                width: auto !important;
+            }
+        }
+
+        .ts-card-body {
+            padding: 18px 20px;
+            overflow-x: auto;
+        }
+
+        .dataTables_wrapper .dataTables_length {
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+            .dataTables_wrapper .dataTables_length select {
+                border: 1px solid #dfe3e8;
+                border-radius: 5px;
+                padding: 4px 10px;
+                margin: 0 6px;
+                background-color: #ffffff;
+                color: #253047;
+            }
+
+        #timesheetTable {
+            width: 100% !important;
+            border-collapse: collapse !important;
+        }
+
+            #timesheetTable thead th {
+                background-color: #e5e7eb;
+                color: #111827;
+                font-weight: 700;
+                font-size: 13px;
+                padding: 12px 14px;
+                border-bottom: 1px solid #d1d5db;
+            }
+
+            #timesheetTable tbody td {
+                padding: 12px 14px;
+                border-bottom: 1px solid #e5e7eb;
+                font-size: 13px;
+                color: #334155;
+                vertical-align: middle;
+            }
+
+        table.dataTable.display tbody tr > .sorting_1,
+        table.dataTable.display tbody tr.odd > .sorting_1,
+        table.dataTable.display tbody tr.even > .sorting_1 {
+            background-color: transparent !important;
+            box-shadow: none !important;
+        }
+
+        #timesheetTable tbody tr:hover,
+        #timesheetTable tbody tr:hover > td {
+            background-color: #f8fafc !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+            background: #f36b21 !important;
+            color: #ffffff !important;
+            border: 1px solid #f36b21 !important;
+            border-radius: 5px !important;
+        }
+
+        .ts-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
+        .ts-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            display: inline-block;
+        }
+
+        .ts-status-approved {
+            background-color: #08bf78;
+        }
+
+        .ts-status-rejected {
+            background-color: #e60012;
+        }
+
+        .ts-status-pending {
+            background-color: #f59e0b;
+        }
+
+        .ts-status-draft {
+            background-color: #64748b;
+        }
+
+        .ts-emp-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #fff3eb;
+            color: #f36b21;
+            font-weight: 700;
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+        }
+    </style>
+}
+
+<div class="ts-page-wrapper">
+
+    <!-- Alert Message -->
+    @if (!string.IsNullOrWhiteSpace(Model.Message))
+    {
+        <div id="tsAlertBox" class="alert @Model.MessageType alert-dismissible fade show mb-3" role="alert">
+            @Model.Message
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Page Header -->
+    <div class="ts-top-bar">
+        <div>
+            <h2 class="ts-page-title">Timesheets</h2>
+        </div>
+
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <div class="dropdown">
+                <button class="btn btn-white border dropdown-toggle d-inline-flex align-items-center" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="ti ti-file-export me-1"></i>Export
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <a asp-controller="EmployeeTimeSheet" asp-action="ExportExcel" class="dropdown-item"
+                           onclick="return tsApplyExportParams(this);">
+                            <i class="ti ti-file-spreadsheet me-2"></i>Export as Excel (.xls)
+                        </a>
+                    </li>
+                    <li>
+                        <a asp-controller="EmployeeTimeSheet" asp-action="ExportCsv" class="dropdown-item"
+                           onclick="return tsApplyExportParams(this);">
+                            <i class="ti ti-file-text me-2"></i>Export as CSV (.csv)
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <button type="button" class="btn btn-ts-primary" data-bs-toggle="modal" data-bs-target="#addTimesheetModal">
+                Add Timesheet
+            </button>
+        </div>
+    </div>
+
+    <!-- Period Filter Buttons (No Page Reload) & Send For Approval -->
+    <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+        <button type="button" id="btnPeriodAll"
+                class="btn btn-outline-secondary ts-filter-btn @(Model.SelectedPeriod == "All" ? "active-period" : "")"
+                onclick="tsSelectPeriod('All', this);">
+            All
+        </button>
+
+        <button type="button" id="btnPeriodWeekly"
+                class="btn btn-outline-secondary ts-filter-btn @(Model.SelectedPeriod == "Weekly" ? "active-period" : "")"
+                onclick="tsSelectPeriod('Weekly', this);">
+            Weekly
+        </button>
+
+        <button type="button" id="btnPeriodMonthly"
+                class="btn btn-outline-secondary ts-filter-btn @(Model.SelectedPeriod == "Monthly" ? "active-period" : "")"
+                onclick="tsSelectPeriod('Monthly', this);">
+            Monthly
+        </button>
+
+        <form asp-controller="EmployeeTimeSheet" asp-action="SendForApproval" method="post" class="d-inline"
+              onsubmit="return collectSelectedTimesheetIds();">
+            <input type="hidden" name="selectedIds" id="hfSelectedIds" />
+            <input type="hidden" name="period" class="js-sync-period" value="@Model.SelectedPeriod" />
+            <input type="hidden" name="search" class="js-sync-search" value="@Model.SearchProject" />
+            <input type="hidden" name="sortOrder" value="@Model.SortOrder" />
+            <button type="submit" class="btn btn-outline-primary">Send for Approval</button>
+        </form>
+    </div>
+
+    <!-- Timesheet Card -->
+    <div class="ts-card">
+        <div class="ts-card-header">
+            <h5 class="fw-bold mb-0 text-dark">Timesheet</h5>
+
+            <form asp-controller="EmployeeTimeSheet" asp-action="Index" method="get" class="ts-header-controls">
+                <input type="hidden" name="period" class="js-sync-period" value="@Model.SelectedPeriod" />
+
+                <input type="text" id="txtSearchProject" name="search" class="form-control ts-search-input"
+                       placeholder="Search by project Name"
+                       value="@Model.SearchProject"
+                       oninput="tsLiveFilterProject(this.value);"
+                       onkeydown="if (event.key === 'Enter') { event.preventDefault(); return false; }" />
+
+                <select id="ddlSortBy" name="sortOrder" class="form-select ts-sort-select" onchange="this.form.submit();">
+                    <option value="" selected="@(string.IsNullOrEmpty(Model.SortOrder))">Sort By</option>
+                    <option value="ASC" selected="@(Model.SortOrder == "ASC")">Ascending</option>
+                    <option value="DESC" selected="@(Model.SortOrder == "DESC")">Descending</option>
+                </select>
+            </form>
+        </div>
+
+        <div class="ts-card-body">
+            <table id="timesheetTable" class="display table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th style="width:36px;">
+                            <input type="checkbox" id="selectAllTimesheets" />
+                        </th>
+                        <th>Employee</th>
+                        <th>Project</th>
+                        <th>Date</th>
+                        <th>Worked Hours</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Timesheets)
+                    {
+                        <tr data-date="@item.CreatedAt.ToString("yyyy-MM-dd")">
+                            <td>
+                                <input type="checkbox" class="ts-row-checkbox" value="@item.TimesheetId" />
+                            </td>
+                            <td>
+                                <span class="ts-emp-avatar">@GetInitials(item.EmployeeName)</span>
+                                @item.EmployeeName
+                            </td>
+                            <td>@item.ProjectName</td>
+                            <td data-order="@item.CreatedAt.ToString("yyyy-MM-dd")">@item.CreatedAt.ToString("dd/MM/yyyy")</td>
+                            <td>@item.WorkHours.ToString("0.##")</td>
+                            <td>
+                                <span class="@GetStatusBadgeClass(item.Status)">
+                                    <span class="ts-dot"></span>
+                                    @item.Status
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Add Timesheet Modal -->
+<div class="modal fade" id="addTimesheetModal" tabindex="-1" aria-labelledby="addTimesheetModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-controller="EmployeeTimeSheet" asp-action="Add" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addTimesheetModalLabel">Add Today's Work</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="period" class="js-sync-period" value="@Model.SelectedPeriod" />
+                    <input type="hidden" name="search" class="js-sync-search" value="@Model.SearchProject" />
+                    <input type="hidden" name="sortOrder" value="@Model.SortOrder" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Project</label>
+                        <select id="ddlProject" name="projectId" class="form-select">
+                            <option value="">Select a Project</option>
+                            @foreach (var p in Model.Projects)
+                            {
+                                <option value="@p.ProjectId">@p.ProjectName</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Date</label>
+                        <input type="date" id="txtWorkDate" name="workDate" class="form-control" value="@Model.DefaultWorkDate" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Hours</label>
+                        <input type="number" id="txtWorkHours" name="workHours" step="0.5" min="0.5" max="24" class="form-control" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-ts-primary">Add</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script>
+        var tsTableInstance = null;
+        var tsCurrentPeriod = "@Model.SelectedPeriod";
+
+        function tsAutoHideAlert() {
+            var alertEl = document.getElementById("tsAlertBox");
+            if (!alertEl) return;
+
+            setTimeout(function() {
+                alertEl.style.transition = "opacity 0.4s ease";
+                alertEl.style.opacity = "0";
+                setTimeout(function() {
+                    alertEl.style.display = "none";
+                }, 400);
+            }, 5000);
+        }
+
+        function tsSyncHiddenInputs() {
+            var searchVal = document.getElementById("txtSearchProject")?.value || "";
+            document.querySelectorAll(".js-sync-period").forEach(function(el) {
+                el.value = tsCurrentPeriod;
+            });
+            document.querySelectorAll(".js-sync-search").forEach(function(el) {
+                el.value = searchVal;
+            });
+        }
+
+        function tsLiveFilterProject(val) {
+            tsSyncHiddenInputs();
+            if (tsTableInstance) {
+                tsTableInstance.column(2).search(val || "").draw();
+            }
+        }
+
+        function tsSelectPeriod(period, btnEl) {
+            tsCurrentPeriod = period || "All";
+            tsSyncHiddenInputs();
+
+            document.querySelectorAll(".ts-filter-btn").forEach(function(btn) {
+                btn.classList.remove("active-period");
+            });
+            if (btnEl) {
+                btnEl.classList.add("active-period");
+            }
+
+            if (tsTableInstance) {
+                tsTableInstance.draw();
+            }
+        }
+
+        function tsApplyExportParams(linkEl) {
+            var baseUrl = linkEl.getAttribute("href").split("?")[0];
+            var searchVal = document.getElementById("txtSearchProject")?.value || "";
+            linkEl.setAttribute("href", baseUrl + "?period=" + encodeURIComponent(tsCurrentPeriod) + "&search=" + encodeURIComponent(searchVal));
+            return true;
+        }
+
+        function collectSelectedTimesheetIds() {
+            var ids = [];
+            if (tsTableInstance) {
+                tsTableInstance.$(".ts-row-checkbox:checked").each(function() {
+                    ids.push($(this).val());
+                });
+            } else {
+                document.querySelectorAll(".ts-row-checkbox:checked").forEach(function(chk) {
+                    ids.push(chk.value);
+                });
+            }
+
+            if (ids.length === 0) {
+                alert("Please select at least one timesheet.");
+                return false;
+            }
+
+            tsSyncHiddenInputs();
+            document.getElementById("hfSelectedIds").value = ids.join(",");
+            return true;
+        }
+
+        function syncSelectAllTimesheets() {
+            if (!tsTableInstance) return;
+            var $currentRows = $(tsTableInstance.rows({ page: "current" }).nodes());
+            var $checkboxes = $currentRows.find(".ts-row-checkbox");
+            var total = $checkboxes.length;
+            var checked = $checkboxes.filter(":checked").length;
+            $("#selectAllTimesheets").prop("checked", total > 0 && total === checked);
+        }
+
+        $(document).ready(function() {
+            tsAutoHideAlert();
+
+            $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
+                if (!settings.nTable || settings.nTable.id !== "timesheetTable") {
+                    return true;
+                }
+                if (!tsCurrentPeriod || tsCurrentPeriod === "All") {
+                    return true;
+                }
+
+                var tr = settings.aoData[dataIndex] ? settings.aoData[dataIndex].nTr : null;
+                var dateStr = tr ? tr.getAttribute("data-date") : "";
+                if (!dateStr) return true;
+
+                var parts = dateStr.split("-");
+                if (parts.length !== 3) return true;
+
+                var rowDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+                rowDate.setHours(0, 0, 0, 0);
+
+                var now = new Date();
+                now.setHours(0, 0, 0, 0);
+
+                if (tsCurrentPeriod === "Weekly") {
+                    var weekAgo = new Date(now);
+                    weekAgo.setDate(now.getDate() - 7);
+                    return rowDate >= weekAgo && rowDate <= now;
+                }
+
+                if (tsCurrentPeriod === "Monthly") {
+                    var monthAgo = new Date(now);
+                    monthAgo.setDate(now.getDate() - 30);
+                    return rowDate >= monthAgo && rowDate <= now;
+                }
+
+                return true;
+            });
+
+            tsTableInstance = $("#timesheetTable").DataTable({
+                pageLength: 5,
+                lengthMenu: [5, 10, 25, 50],
+                searching: true,
+                dom: "lrtip",
+                ordering: true,
+                order: [],
+                paging: true,
+                info: true,
+                columnDefs: [
+                    { orderable: false, targets: [0] }
+                ],
+                language: {
+                    lengthMenu: "Show _MENU_ entries",
+                    emptyTable: "No timesheet records found"
+                }
+            });
+
+            var projInput = document.getElementById("txtSearchProject");
+            if (projInput && projInput.value) {
+                tsTableInstance.column(2).search(projInput.value);
+            }
+            tsTableInstance.draw();
+
+            $("#selectAllTimesheets").on("change", function() {
+                var isChecked = $(this).is(":checked");
+                var $currentRows = $(tsTableInstance.rows({ page: "current" }).nodes());
+                $currentRows.find(".ts-row-checkbox").prop("checked", isChecked);
+            });
+
+            $(document).on("change", "#timesheetTable tbody .ts-row-checkbox", function() {
+                syncSelectAllTimesheets();
+            });
+
+            tsTableInstance.on("draw", function() {
+                syncSelectAllTimesheets();
+            });
+        });
+    </script>
+}

@@ -1,0 +1,295 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model HRMS_MVC__main_.Models.EmployeePayslipPageViewModel
+@{
+    ViewData["Title"] = "Employee | Payslip";
+    Layout = "~/Views/Shared/_EmployeeLayout.cshtml";
+
+    var months = new[]
+    {
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    };
+}
+
+@section Styles {
+    <style>
+        /* PAGE HEADER */
+        .payslip-page {
+            width: 100%;
+            padding: 0;
+        }
+
+        .page-header-box {
+            margin-bottom: 38px;
+        }
+
+            .page-header-box h3 {
+                font-size: 23px;
+                font-weight: 700;
+                color: #202c43;
+                margin: 0 0 7px 0;
+            }
+
+        .breadcrumb-text {
+            font-size: 13px;
+            color: #777f8c;
+        }
+
+        /* MAIN PAYSLIP CARD */
+        .payslip-card {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 5px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+            overflow: hidden;
+        }
+
+        /* CARD HEADER */
+        .payslip-card-header {
+            min-height: 62px;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 1px solid #eeeeee;
+        }
+
+            .payslip-card-header h5 {
+                font-size: 16px;
+                font-weight: 600;
+                color: #202c43;
+                margin: 0;
+            }
+
+        /* FILTER CONTROLS */
+        .filter-controls {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .filter-select {
+            height: 38px;
+            min-width: 100px;
+            padding: 7px 12px;
+            border: 1px solid #dddddd;
+            border-radius: 5px;
+            background: #ffffff;
+            color: #343a40;
+            font-size: 13px;
+            outline: none;
+            cursor: pointer;
+        }
+
+            .filter-select:focus {
+                border-color: #f26522;
+            }
+
+        .btn-apply-filter {
+            height: 38px;
+            padding: 0 17px;
+            border: 1px solid #f26522;
+            border-radius: 5px;
+            background: #f26522;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+            .btn-apply-filter:hover {
+                background: #e45717;
+                border-color: #e45717;
+            }
+
+        /* EMPTY MESSAGE */
+        .empty-message {
+            display: block;
+            padding: 12px 20px;
+            color: #777777;
+            font-size: 14px;
+        }
+
+        /* DATA TABLE */
+        .payslip-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .payslip-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .payslip-table th,
+            .payslip-table td {
+                padding: 12px 15px;
+                border-bottom: 1px solid #eeeeee;
+                text-align: left;
+                font-size: 13px;
+                color: #555555;
+                white-space: nowrap;
+            }
+
+            .payslip-table th {
+                color: #343a40;
+                font-weight: 600;
+                background: #fafafa;
+            }
+
+            .payslip-table a {
+                color: #f26522;
+                text-decoration: none;
+                font-weight: 500;
+            }
+
+        /* CARD FOOTER */
+        .payslip-card-footer {
+            min-height: 51px;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-top: 1px solid #eeeeee;
+            color: #777777;
+            font-size: 13px;
+        }
+
+            .payslip-card-footer a {
+                color: #f26522;
+                text-decoration: none;
+            }
+
+        /* RESPONSIVE */
+        @@media (max-width: 767px) {
+            .page-header-box {
+                margin-bottom: 22px;
+            }
+
+            .payslip-card-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .filter-controls {
+                width: 100%;
+                justify-content: flex-start;
+                gap: 8px;
+            }
+
+            .filter-select {
+                min-width: 0;
+                flex: 1;
+            }
+
+            .btn-apply-filter {
+                flex: 1;
+            }
+
+            .payslip-card-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+}
+
+<div class="container-fluid payslip-page">
+
+    <!-- PAGE HEADING -->
+    <div class="page-header-box">
+        <h3>Select Payslip Month</h3>
+        <div class="breadcrumb-text">
+            HR / Employee Salary
+        </div>
+    </div>
+
+    <!-- PAYSLIP CARD -->
+    <div class="payslip-card">
+
+        <!-- CARD HEADER -->
+        <div class="payslip-card-header">
+            <h5>Payslip</h5>
+
+            <form asp-controller="EmployeePayslip" asp-action="Index" method="get" class="filter-controls">
+                <!-- MONTH -->
+                <select id="ddlMonth" name="month" class="filter-select">
+                    <option value="">Select Month</option>
+                    @foreach (var m in months)
+                    {
+                        <option value="@m" selected="@(string.Equals(Model.SelectedMonth, m, StringComparison.OrdinalIgnoreCase))">@m</option>
+                    }
+                </select>
+
+                <!-- YEAR -->
+                <select id="ddlYear" name="year" class="filter-select">
+                    <option value="">Select Year</option>
+                    @foreach (var y in Model.Years)
+                    {
+                        <option value="@y" selected="@(Model.SelectedYear == y)">@y</option>
+                    }
+                </select>
+
+                <!-- APPLY FILTER -->
+                <button type="submit" class="btn-apply-filter">Apply Filters</button>
+            </form>
+        </div>
+
+        @if (Model.Payslips.Count == 0)
+        {
+            <!-- EMPTY MESSAGE -->
+            <span class="empty-message">No payslips available.</span>
+        }
+        else
+        {
+            <!-- PAYSLIP RECORDS -->
+            <div class="payslip-table-wrapper">
+                <table class="payslip-table">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Year</th>
+                            <th>Generated On</th>
+                            <th>Department</th>
+                            <th>Designation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Payslips)
+                        {
+                            <tr>
+                                <td>@item.Month</td>
+                                <td>@item.Year</td>
+                                <td>@item.GeneratedOn.ToString("dd-MM-yyyy")</td>
+                                <td>@item.DepartmentName</td>
+                                <td>@item.DesignationName</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <!-- CARD FOOTER -->
+        <div class="payslip-card-footer">
+            <span>2014 - 2025 &copy; SmartHR.</span>
+            <span>
+                Designed &amp; Developed By
+                <a href="javascript:void(0);">Dreams</a>
+            </span>
+        </div>
+
+    </div>
+
+</div>

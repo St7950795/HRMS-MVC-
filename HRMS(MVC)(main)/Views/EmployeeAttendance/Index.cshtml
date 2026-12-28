@@ -1,0 +1,768 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model HRMS_MVC__main_.Models.EmployeeAttendancePageViewModel
+@{
+    ViewData["Title"] = "Employee Attendance";
+    Layout = "~/Views/Shared/_EmployeeLayout.cshtml";
+
+    string GetStatusBadgeClass(string? status)
+    {
+        if (string.Equals(status, "Present", StringComparison.OrdinalIgnoreCase))
+            return "emp-pill-present";
+        if (string.Equals(status, "Half Day", StringComparison.OrdinalIgnoreCase))
+            return "emp-pill-half";
+        return "emp-pill-absent";
+    }
+
+    string GetOvertimeText(decimal productionHours)
+    {
+        decimal ot = productionHours > 8m ? productionHours - 8m : 0m;
+        return string.Format("{0:0.00} hrs", ot);
+    }
+
+    string FormatHoursAndMinutes(decimal hours)
+    {
+        if (hours <= 0m) return "0h 0m";
+        int totalMinutes = (int)Math.Round(hours * 60m);
+        int h = totalMinutes / 60;
+        int m = totalMinutes % 60;
+        return string.Format("{0}h {1}m", h, m);
+    }
+
+    string GetEmployeeInitials(string? name)
+    {
+        string cleanName = (name ?? "").Trim();
+        if (string.IsNullOrEmpty(cleanName)) return "EM";
+
+        string[] parts = cleanName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 1)
+            return parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpperInvariant();
+
+        return (parts[0][0].ToString() + parts[parts.Length - 1][0].ToString()).ToUpperInvariant();
+    }
+
+    var s = Model.Summary;
+    string punchStatusText;
+    string punchButtonText;
+    bool isPunchDisabled = s.CheckOutTime.HasValue;
+
+    if (s.IsCheckedIn)
+    {
+        if (s.LunchOutTime.HasValue)
+        {
+            punchStatusText = "Lunch Out at " + s.LunchOutTime.Value.ToString("hh:mm tt");
+            punchButtonText = "Check Out";
+        }
+        else if (s.IsAtLunch)
+        {
+            punchStatusText = "Lunch In at " + s.LunchInTime!.Value.ToString("hh:mm tt");
+            punchButtonText = "Lunch Out";
+        }
+        else
+        {
+            punchStatusText = "Punch In at " + s.CheckInTime!.Value.ToString("hh:mm tt");
+            punchButtonText = "Lunch In";
+        }
+    }
+    else if (s.CheckInTime.HasValue && s.CheckOutTime.HasValue)
+    {
+        punchStatusText = "Punch Out at " + s.CheckOutTime.Value.ToString("hh:mm tt");
+        punchButtonText = "Checked Out";
+    }
+    else
+    {
+        punchStatusText = "Not Checked In";
+        punchButtonText = "Check-In";
+    }
+
+    decimal dailyTarget = s.TargetDailyHours > 0m ? s.TargetDailyHours : 9m;
+    int prodPct = (int)Math.Round(Math.Clamp((s.TodayProductionHours / dailyTarget) * 100m, 0m, 100m));
+    int breakPct = (int)Math.Round(Math.Clamp((s.BreakHours / dailyTarget) * 100m, 0m, 100m - prodPct));
+    int otPct = (int)Math.Round(Math.Clamp((s.OvertimeHours / dailyTarget) * 100m, 0m, 100m - prodPct - breakPct));
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css" />
+    <style>
+        #attendance-sheet {
+            scroll-margin-top: 90px;
+        }
+
+        .emp-att-wrapper {
+            width: 100%;
+            max-width: 100%;
+            padding: 8px 4px;
+            box-sizing: border-box;
+        }
+
+        .emp-att-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .emp-att-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #253047;
+            margin: 0 0 4px 0;
+        }
+
+        .emp-att-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #64748b;
+            margin: 0;
+        }
+
+        .emp-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        }
+
+        .emp-avatar-ring {
+            width: 118px;
+            height: 118px;
+            border-radius: 50%;
+            border: 4px solid #08bf78;
+            padding: 4px;
+            margin: 0 auto 14px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #fff3ed;
+        }
+
+            .emp-avatar-ring img {
+                width: 100%;
+                height: 100%;
+                border-radius: 50%;
+                object-fit: cover;
+                display: block;
+            }
+
+        .emp-avatar-fallback {
+            display: none;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 700;
+            color: #f36b21;
+            background-color: #fff3ed;
+        }
+
+        .emp-prod-badge {
+            background-color: #f36b21;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+
+        .emp-punch-btn {
+            background-color: #f36b21 !important;
+            border-color: #f36b21 !important;
+            color: #ffffff !important;
+            font-weight: 600;
+            padding: 9px 14px;
+            border-radius: 6px;
+        }
+
+            .emp-punch-btn:hover:not(:disabled) {
+                background-color: #db5a14 !important;
+                border-color: #db5a14 !important;
+            }
+
+            .emp-punch-btn:disabled {
+                opacity: 0.72;
+                cursor: not-allowed;
+            }
+
+        .emp-stat-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 6px;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .emp-trend-badge {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            margin-right: 6px;
+        }
+
+        .emp-filter-bar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .emp-filter-control {
+            height: 36px;
+            font-size: 13px;
+            border: 1px solid #dfe3e8;
+            border-radius: 6px;
+            padding: 0 10px;
+            background-color: #ffffff;
+            color: #253047;
+        }
+
+        .dataTables_wrapper .dataTables_length {
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+            .dataTables_wrapper .dataTables_length select {
+                border: 1px solid #dfe3e8;
+                border-radius: 5px;
+                padding: 4px 10px;
+                margin: 0 6px;
+                background-color: #ffffff;
+                color: #253047;
+            }
+
+        .dataTables_wrapper .dataTables_filter {
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+            .dataTables_wrapper .dataTables_filter input {
+                border: 1px solid #dfe3e8;
+                border-radius: 5px;
+                padding: 5px 10px;
+                margin-left: 8px;
+                min-width: 190px;
+                outline: none;
+            }
+
+                .dataTables_wrapper .dataTables_filter input:focus {
+                    border-color: #f36b21;
+                }
+
+        #empAttendanceTable {
+            width: 100% !important;
+            border-collapse: collapse !important;
+        }
+
+            #empAttendanceTable thead th {
+                background-color: #e5e7eb;
+                color: #111827;
+                font-weight: 700;
+                font-size: 13px;
+                padding: 12px 14px;
+                border-bottom: 1px solid #d1d5db;
+            }
+
+            #empAttendanceTable tbody td {
+                padding: 12px 14px;
+                border-bottom: 1px solid #e5e7eb;
+                font-size: 13px;
+                color: #334155;
+                vertical-align: middle;
+            }
+
+        table.dataTable.display tbody tr > .sorting_1,
+        table.dataTable.display tbody tr.odd > .sorting_1,
+        table.dataTable.display tbody tr.even > .sorting_1 {
+            background-color: transparent !important;
+            box-shadow: none !important;
+        }
+
+        #empAttendanceTable tbody tr:hover,
+        #empAttendanceTable tbody tr:hover > td {
+            background-color: #f8fafc !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+            background: #f36b21 !important;
+            color: #ffffff !important;
+            border: 1px solid #f36b21 !important;
+            border-radius: 5px !important;
+        }
+
+        .emp-pill-present {
+            background-color: #08bf78;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .emp-pill-absent {
+            background-color: #e60012;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .emp-pill-half {
+            background-color: #f59e0b;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .emp-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            display: inline-block;
+        }
+
+        .emp-prod-pill-ok {
+            background-color: #08bf78;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 9px;
+            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .emp-prod-pill-low {
+            background-color: #e60012;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 9px;
+            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        @@media (max-width: 768px) {
+            .emp-filter-control {
+                width: 100%;
+            }
+        }
+    </style>
+}
+
+<script>
+    function handleProfileAvatarError(img) {
+        img.style.display = 'none';
+        if (img.nextElementSibling) {
+            img.nextElementSibling.style.display = 'flex';
+        }
+    }
+</script>
+
+<div class="emp-att-wrapper">
+
+    <!-- Alert Message -->
+    @if (!string.IsNullOrWhiteSpace(Model.Message))
+    {
+        <div class="alert @Model.MessageType alert-dismissible fade show mb-3" role="alert">
+            @Model.Message
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Top Header & Actions -->
+    <div class="emp-att-top">
+        <div>
+            <h2 class="emp-att-title">Employee Attendance</h2>
+            <div class="emp-att-breadcrumb">
+                <a href="/Employee" class="text-muted"><i class="ti ti-smart-home"></i></a>
+                <span>/</span>
+                <span>Employee</span>
+                <span>/</span>
+                <span class="text-dark fw-medium">Employee Attendance</span>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <div class="dropdown">
+                <button class="btn btn-white border dropdown-toggle d-inline-flex align-items-center" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="ti ti-file-export me-1"></i>Export
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <a class="dropdown-item"
+                           asp-controller="EmployeeAttendance"
+                           asp-action="ExportExcel"
+                           asp-route-startDate="@(Model.StartDate?.ToString("yyyy-MM-dd"))"
+                           asp-route-endDate="@(Model.EndDate?.ToString("yyyy-MM-dd"))"
+                           asp-route-status="@Model.StatusFilter"
+                           asp-route-sortOrder="@Model.SortOrder">
+                            <i class="ti ti-file-spreadsheet me-2"></i>Export as Excel (.xls)
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item"
+                           asp-controller="EmployeeAttendance"
+                           asp-action="ExportCsv"
+                           asp-route-startDate="@(Model.StartDate?.ToString("yyyy-MM-dd"))"
+                           asp-route-endDate="@(Model.EndDate?.ToString("yyyy-MM-dd"))"
+                           asp-route-status="@Model.StatusFilter"
+                           asp-route-sortOrder="@Model.SortOrder">
+                            <i class="ti ti-file-text me-2"></i>Export as CSV (.csv)
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <button type="button" class="btn btn-primary d-inline-flex align-items-center" style="background-color:#f36b21;border-color:#f36b21;" data-bs-toggle="modal" data-bs-target="#attendance_report">
+                <i class="ti ti-file-analytics me-2"></i>Report
+            </button>
+        </div>
+    </div>
+
+    <!-- Summary & Punch Section -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-lg-4">
+            <div class="emp-card h-100 p-4 text-center d-flex flex-column justify-content-between">
+                <div>
+                    <div class="text-muted fw-medium mb-1">
+                        Good Morning, @s.EmployeeName
+                    </div>
+                    <h5 class="fw-bold text-dark mb-3">
+                        @Model.CurrentDateTimeText
+                    </h5>
+
+                    <div class="emp-avatar-ring">
+                        <img src="/assets/img/profiles/avatar-02.jpg" alt="@s.EmployeeName" onerror="handleProfileAvatarError(this);" />
+                        <span class="emp-avatar-fallback">@GetEmployeeInitials(s.EmployeeName)</span>
+                    </div>
+
+                    <div class="emp-prod-badge">
+                        Production : @s.TodayProductionHours.ToString("0.00") hrs
+                    </div>
+
+                    <div class="fw-medium text-dark mb-2 small">
+                        <i class="ti ti-fingerprint text-primary me-1"></i>
+                        @punchStatusText
+                    </div>
+
+                    @if (s.CheckInTime.HasValue || s.LunchInTime.HasValue || s.LunchOutTime.HasValue || s.CheckOutTime.HasValue)
+                    {
+                        <div class="text-muted small mb-3" style="font-size:11.5px; line-height:1.6;">
+                            @if (s.CheckInTime.HasValue)
+                            {
+                                <div>In: <strong>@s.CheckInTime.Value.ToString("hh:mm tt")</strong></div>
+                            }
+                            @if (s.LunchInTime.HasValue)
+                            {
+                                <div>Lunch In: <strong>@s.LunchInTime.Value.ToString("hh:mm tt")</strong></div>
+                            }
+                            @if (s.LunchOutTime.HasValue)
+                            {
+                                <div>Lunch Out: <strong>@s.LunchOutTime.Value.ToString("hh:mm tt")</strong></div>
+                            }
+                            @if (s.CheckOutTime.HasValue)
+                            {
+                                <div>Out: <strong>@s.CheckOutTime.Value.ToString("hh:mm tt")</strong></div>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <form asp-controller="EmployeeAttendance" asp-action="Punch" method="post">
+                    <input type="hidden" name="punchAction" value="@punchButtonText" />
+                    <input type="hidden" name="startDate" value="@(Model.StartDate?.ToString("yyyy-MM-dd"))" />
+                    <input type="hidden" name="endDate" value="@(Model.EndDate?.ToString("yyyy-MM-dd"))" />
+                    <input type="hidden" name="status" value="@Model.StatusFilter" />
+                    <input type="hidden" name="sortOrder" value="@Model.SortOrder" />
+                    <button type="submit" class="btn emp-punch-btn w-100" @(isPunchDisabled ? "disabled" : null)>
+                        @punchButtonText
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-xl-9 col-lg-8">
+            <div class="row g-3 mb-3">
+                <div class="col-xl-3 col-md-6">
+                    <div class="emp-card p-3 h-100">
+                        <div class="border-bottom pb-2 mb-2">
+                            <span class="emp-stat-icon" style="background-color:#f36b21;"><i class="ti ti-clock-stop"></i></span>
+                            <h3 class="fw-bold mb-1">
+                                @s.TodayProductionHours.ToString("0.##")
+                                <span class="fs-6 text-muted fw-normal">/ @s.TargetDailyHours.ToString("0.##")</span>
+                            </h3>
+                            <div class="text-muted small fw-medium">Total Hours Today</div>
+                        </div>
+                        <div class="small d-flex align-items-center">
+                            <span class="emp-trend-badge bg-success"><i class="ti ti-arrow-up"></i></span>
+                            <span>Today</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="emp-card p-3 h-100">
+                        <div class="border-bottom pb-2 mb-2">
+                            <span class="emp-stat-icon bg-dark"><i class="ti ti-clock-up"></i></span>
+                            <h3 class="fw-bold mb-1">
+                                @s.WeekHours.ToString("0.##")
+                                <span class="fs-6 text-muted fw-normal">/ @s.TargetWeeklyHours.ToString("0.##")</span>
+                            </h3>
+                            <div class="text-muted small fw-medium">Total Hours Week</div>
+                        </div>
+                        <div class="small d-flex align-items-center">
+                            <span class="emp-trend-badge bg-success"><i class="ti ti-arrow-up"></i></span>
+                            <span>Last Week</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="emp-card p-3 h-100">
+                        <div class="border-bottom pb-2 mb-2">
+                            <span class="emp-stat-icon bg-info"><i class="ti ti-calendar-up"></i></span>
+                            <h3 class="fw-bold mb-1">
+                                @s.MonthHours.ToString("0.##")
+                                <span class="fs-6 text-muted fw-normal">/ @s.TargetMonthlyHours.ToString("0.##")</span>
+                            </h3>
+                            <div class="text-muted small fw-medium">Total Hours Month</div>
+                        </div>
+                        <div class="small d-flex align-items-center">
+                            <span class="emp-trend-badge bg-danger"><i class="ti ti-arrow-down"></i></span>
+                            <span>Last Month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+                    <div class="emp-card p-3 h-100">
+                        <div class="border-bottom pb-2 mb-2">
+                            <span class="emp-stat-icon" style="background-color:#ec4899;"><i class="ti ti-calendar-star"></i></span>
+                            <h3 class="fw-bold mb-1">
+                                @s.MonthOvertimeHours.ToString("0.##")
+                                <span class="fs-6 text-muted fw-normal">/ @s.TargetOvertimeHours.ToString("0.##")</span>
+                            </h3>
+                            <div class="text-muted small fw-medium">Overtime this Month</div>
+                        </div>
+                        <div class="small d-flex align-items-center">
+                            <span class="emp-trend-badge bg-danger"><i class="ti ti-arrow-down"></i></span>
+                            <span>Last Month</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="emp-card p-4">
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="text-muted small mb-1"><i class="ti ti-point-filled text-dark me-1"></i>Total Working hours</div>
+                        <h4 class="fw-bold mb-0">@FormatHoursAndMinutes(s.TotalWorkingHours)</h4>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="text-muted small mb-1"><i class="ti ti-point-filled text-success me-1"></i>Productive Hours</div>
+                        <h4 class="fw-bold mb-0">@FormatHoursAndMinutes(s.TodayProductionHours)</h4>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="text-muted small mb-1"><i class="ti ti-point-filled text-warning me-1"></i>Break hours</div>
+                        <h4 class="fw-bold mb-0">@FormatHoursAndMinutes(s.BreakHours)</h4>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="text-muted small mb-1"><i class="ti ti-point-filled text-info me-1"></i>Overtime</div>
+                        <h4 class="fw-bold mb-0">@FormatHoursAndMinutes(s.OvertimeHours)</h4>
+                    </div>
+                </div>
+
+                <div class="progress bg-light mb-2" style="height: 22px;">
+                    <div class="progress-bar bg-success rounded me-1" role="progressbar" style="width: @(prodPct)%;"></div>
+                    <div class="progress-bar bg-warning rounded me-1" role="progressbar" style="width: @(breakPct)%;"></div>
+                    <div class="progress-bar bg-info rounded" role="progressbar" style="width: @(otPct)%;"></div>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-1 text-muted" style="font-size:10px;">
+                    <span>06:00</span><span>07:00</span><span>08:00</span><span>09:00</span><span>10:00</span><span>11:00</span>
+                    <span>12:00</span><span>01:00</span><span>02:00</span><span>03:00</span><span>04:00</span><span>05:00</span>
+                    <span>06:00</span><span>07:00</span><span>08:00</span><span>09:00</span><span>10:00</span><span>11:00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section id="attendance-sheet" class="emp-card" aria-labelledby="attendance-sheet-heading">
+        <div class="p-3 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <h3 id="attendance-sheet-heading" class="h5 fw-bold mb-0 text-dark">My Attendance Sheet</h3>
+
+            <form asp-controller="EmployeeAttendance" asp-action="Index" method="get" class="emp-filter-bar">
+                <input type="date" name="startDate" class="emp-filter-control" title="Start Date"
+                       value="@(Model.StartDate?.ToString("yyyy-MM-dd"))" onchange="this.form.submit();" />
+
+                <input type="date" name="endDate" class="emp-filter-control" title="End Date"
+                       value="@(Model.EndDate?.ToString("yyyy-MM-dd"))" onchange="this.form.submit();" />
+
+                <select name="status" class="emp-filter-control" onchange="this.form.submit();">
+                    <option value="All" selected="@(Model.StatusFilter == "All")">Select Status</option>
+                    <option value="Present" selected="@(Model.StatusFilter == "Present")">Present</option>
+                    <option value="Absent" selected="@(Model.StatusFilter == "Absent")">Absent</option>
+                    <option value="Half Day" selected="@(Model.StatusFilter == "Half Day")">Half Day</option>
+                </select>
+
+                <select name="sortOrder" class="emp-filter-control" onchange="this.form.submit();">
+                    <option value="DESC" selected="@(Model.SortOrder == "DESC")">Recently Added</option>
+                    <option value="ASC" selected="@(Model.SortOrder == "ASC")">Date: Oldest First</option>
+                </select>
+            </form>
+        </div>
+
+        <div class="p-3 table-responsive">
+            @if (Model.History.Count == 0)
+            {
+                <p class="mb-0 text-muted" role="status">No attendance records match the selected filters.</p>
+            }
+            else
+            {
+                <table id="empAttendanceTable" class="display table table-hover mb-0" aria-labelledby="attendance-sheet-heading">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Check In</th>
+                            <th>Status</th>
+                            <th>Check Out</th>
+                            <th>Break</th>
+                            <th>Late</th>
+                            <th>Overtime</th>
+                            <th>Production Hours</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.History)
+                        {
+                            <tr>
+                                <td data-order="@row.Date.ToString("yyyy-MM-dd")">@row.Date.ToString("yyyy-MM-dd")</td>
+                                <td>@(row.CheckIn.HasValue ? row.CheckIn.Value.ToString("hh:mm tt") : "-")</td>
+                                <td>
+                                    <span class="@GetStatusBadgeClass(row.Status)">
+                                        <span class="emp-dot"></span>
+                                        @row.Status
+                                    </span>
+                                </td>
+                                <td>@(row.CheckOut.HasValue ? row.CheckOut.Value.ToString("hh:mm tt") : "-")</td>
+                                <td>@string.Format("{0:0.00} hrs", row.BreakHours)</td>
+                                <td>@string.Format("{0} min", row.Late)</td>
+                                <td>@GetOvertimeText(row.ProductionHours)</td>
+                                <td>
+                                    <span class="@(row.ProductionHours >= 8m ? "emp-prod-pill-ok" : "emp-prod-pill-low")">
+                                        <i class="ti ti-clock-hour-11"></i>
+                                        @string.Format("{0:0.00} Hrs", row.ProductionHours)
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </section>
+
+</div>
+
+<!-- Attendance Report Modal -->
+<div class="modal fade" id="attendance_report" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Today's Attendance Summary</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-6 col-md-4">
+                        <div class="text-muted small">Date</div>
+                        <div class="fw-semibold">@Model.CurrentDateText</div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="text-muted small">Punch In</div>
+                        <div class="fw-semibold">@(s.CheckInTime.HasValue ? s.CheckInTime.Value.ToString("hh:mm tt") : "-")</div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="text-muted small">Lunch In</div>
+                        <div class="fw-semibold">@(s.LunchInTime.HasValue ? s.LunchInTime.Value.ToString("hh:mm tt") : "-")</div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="text-muted small">Lunch Out</div>
+                        <div class="fw-semibold">@(s.LunchOutTime.HasValue ? s.LunchOutTime.Value.ToString("hh:mm tt") : "-")</div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="text-muted small">Punch Out</div>
+                        <div class="fw-semibold">@(s.CheckOutTime.HasValue ? s.CheckOutTime.Value.ToString("hh:mm tt") : "-")</div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="text-muted small">Status</div>
+                        <div class="fw-semibold">@s.TodayStatus</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            if ($("#empAttendanceTable").length > 0) {
+                $("#empAttendanceTable").DataTable({
+                    pageLength: 10,
+                    lengthMenu: [5, 10, 25, 50],
+                    searching: true,
+                    ordering: true,
+                    order: [],
+                    paging: true,
+                    info: true,
+                    language: {
+                        lengthMenu: "Row _MENU_ Entries",
+                        search: "Search:",
+                        emptyTable: "No attendance records found"
+                    }
+                });
+            }
+        });
+    </script>
+}

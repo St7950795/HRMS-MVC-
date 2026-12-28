@@ -1,0 +1,260 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model HRMS.Models.AdminLeaveTypePageViewModel
+@{
+    ViewData["Title"] = "Add Leave Type";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.5/css/jquery.dataTables.min.css" />
+    <style>
+        .add-leave-inline-box {
+            margin-bottom: 18px;
+        }
+
+            .add-leave-inline-box label {
+                display: block;
+                font-size: 13px;
+                font-weight: 500;
+                color: #374151;
+                margin-bottom: 6px;
+            }
+
+        .add-leave-input {
+            width: 100%;
+            height: 40px;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            padding: 6px 12px;
+            background-color: #ffffff;
+            color: #111827;
+        }
+
+        .btn-orange-submit {
+            background-color: #f26522;
+            border-color: #f26522;
+            color: #ffffff;
+            font-weight: 500;
+            padding: 7px 16px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+            .btn-orange-submit:hover {
+                background-color: #d95314;
+                border-color: #d95314;
+                color: #ffffff;
+            }
+
+        .leave-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #ffffff;
+            background-color: #03c95a;
+        }
+
+            .leave-status-badge.inactive {
+                background-color: #e70d0d;
+            }
+
+            .leave-status-badge::before {
+                content: "";
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background-color: #ffffff;
+            }
+
+        .btn-delete-icon {
+            background: transparent;
+            border: none;
+            color: #4b5563;
+            padding: 4px 6px;
+            cursor: pointer;
+        }
+
+            .btn-delete-icon:hover {
+                color: #dc2626;
+            }
+
+        #leaveTypeTable_wrapper .dataTables_length {
+            float: left;
+            margin-bottom: 15px;
+        }
+
+        #leaveTypeTable_wrapper .dataTables_filter {
+            float: right;
+            margin-bottom: 15px;
+        }
+
+            #leaveTypeTable_wrapper .dataTables_filter input {
+                height: 36px;
+                width: 210px;
+                border: 1px solid #d1d5db;
+                border-radius: 5px;
+                padding: 5px 10px;
+                margin-left: 8px;
+            }
+
+        #leaveTypeTable_wrapper .dataTables_length select {
+            min-width: 68px;
+            height: 34px;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            padding: 4px 26px 4px 10px;
+            margin: 0 6px;
+        }
+
+        #leaveTypeTable_wrapper .dataTables_info {
+            padding-top: 14px;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        #leaveTypeTable_wrapper .dataTables_paginate {
+            padding-top: 12px;
+        }
+    </style>
+}
+
+<!-- Breadcrumb -->
+<div class="d-md-flex d-block align-items-center justify-content-between page-breadcrumb mb-3">
+    <div class="my-auto mb-2">
+        <h2 class="mb-1">Leaves</h2>
+        <nav>
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="/Admin">
+                        <i class="ti ti-smart-home"></i>
+                    </a>
+                </li>
+                <li class="breadcrumb-item">Admin</li>
+                <li class="breadcrumb-item active" aria-current="page">Add LeaveType</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="d-flex my-xl-auto right-content align-items-center flex-wrap">
+        <div class="mb-2">
+            <button type="button" id="addLeaveButton"
+                    class="btn btn-primary d-flex align-items-center">
+                <i class="ti ti-circle-plus me-2"></i>
+                Add Leave Type
+            </button>
+        </div>
+
+        <div class="ms-2 head-icons">
+            <a href="javascript:void(0);" data-bs-toggle="tooltip"
+               data-bs-placement="top" title="Collapse" id="collapse-header">
+                <i class="ti ti-chevrons-up"></i>
+            </a>
+        </div>
+    </div>
+</div>
+<!-- /Breadcrumb -->
+<!-- Message -->
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info alert-dismissible fade show mb-3" role="alert">
+        @Model.Message
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Add Leave Type Form -->
+<div id="leaveTypeForm" style="display: none;" class="add-leave-inline-box">
+    <form asp-controller="AdminLeaveType" asp-action="Add" method="post">
+        <label for="txtLeaveType">Leave Type</label>
+        <input type="text" id="txtLeaveType" name="leaveType"
+               class="add-leave-input"
+               placeholder="Enter Leave Type" />
+        <button type="submit" class="btn btn-orange-submit">Submit</button>
+    </form>
+</div>
+
+<!-- Leave Type List -->
+<div class="card">
+    <div class="card-header d-flex align-items-center justify-content-between flex-wrap row-gap-3">
+        <h5 class="mb-0">LeaveType List</h5>
+    </div>
+
+    <div class="card-body">
+        <div class="custom-datatable-filter table-responsive">
+            <table class="table" id="leaveTypeTable">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Leave Type</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.LeaveTypes)
+                    {
+                        var isActive = (item.Status ?? "").Trim().Equals("Active", System.StringComparison.OrdinalIgnoreCase);
+                        <tr>
+                            <td>@item.LeaveType</td>
+                            <td>
+                                <span class="@(isActive ? "leave-status-badge" : "leave-status-badge inactive")">
+                                    @item.Status
+                                </span>
+                            </td>
+                            <td>
+                                <form asp-controller="AdminLeaveType" asp-action="Delete" method="post" class="d-inline"
+                                      onsubmit="return confirm('Are you sure you want to delete this leave type?');">
+                                    <input type="hidden" name="leaveTypeId" value="@item.LeaveTypeId" />
+                                    <button type="submit" class="btn-delete-icon" title="Delete">
+                                        <i class="ti ti-trash fs-16"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<!-- /Leave Type List -->
+@section Scripts {
+    <script src="https://cdn.datatables.net/1.13.5/js/jquery.dataTables.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $("#addLeaveButton").on("click", function() {
+                $("#leaveTypeForm").toggle();
+                $("#txtLeaveType").focus();
+            });
+
+            $("#leaveTypeTable").DataTable({
+                pageLength: 10,
+                lengthMenu: [
+                    [5, 10, 25, -1],
+                    [5, 10, 25, "All"]
+                ],
+                columnDefs: [
+                    { orderable: false, targets: [2] }
+                ],
+                dom: 'lfrtip',
+                language: {
+                    search: "Search:",
+                    lengthMenu: "Show _MENU_ entries per page",
+                    paginate: {
+                        first: "First",
+                        last: "Last",
+                        next: "Next",
+                        previous: "Previous"
+                    }
+                }
+            });
+        });
+    </script>
+}

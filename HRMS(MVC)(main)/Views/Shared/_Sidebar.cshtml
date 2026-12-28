@@ -28,12 +28,12 @@
                             <span class="menu-arrow"></span>
                         </a>
                         <ul>
-                            <li><a href="#" aria-disabled="true">Add Department</a></li>
-                            <li><a href="#" aria-disabled="true">Add Role</a></li>
-                            <li><a href="#" aria-disabled="true">Add Designation</a></li>
-                            <li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#team-members">Employee List</a></li>
-                            <li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#team-members">Employee Grid</a></li>
-                            <li><a href="#" aria-disabled="true">Employee Details</a></li>
+							<li><a asp-controller="Employees" asp-action="AddDepartment">Add Department</a></li>
+							<li><a asp-controller="Employees" asp-action="AddRole">Add Role</a></li>
+							<li><a asp-controller="Employees" asp-action="AddDesignation">Add Designation</a></li>
+							<li><a asp-controller="Employees" asp-action="List">Employee List</a></li>
+							<li><a asp-controller="Employees" asp-action="Grid">Employee Grid</a></li>
+							<li><a asp-controller="Employees" asp-action="Details">Employee Details</a></li>
                         </ul>
                     </li>
 
@@ -143,8 +143,8 @@
                             <span class="menu-arrow"></span>
                         </a>
                         <ul>
-                            <li><a href="#" aria-disabled="true">Projects</a></li>
-                            <li><a href="#" aria-disabled="true">Tasks</a></li>
+							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#projects">Projects</a></li>
+							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#tasks">Tasks</a></li>
                             <li><a href="#" aria-disabled="true">Task Board</a></li>
                         </ul>
                     </li>
@@ -156,7 +156,7 @@
                         </a>
                         <ul>
                             <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Employee Report</a></li>
-                            <li><a href="#" aria-disabled="true">Attendance Report</a></li>
+							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#attendance">Attendance Report</a></li>
                             <li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#leave">Leave Report</a></li>
                             <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">PaySlip Report</a></li>
                             <li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Project Report</a></li>
@@ -199,9 +199,9 @@
                         </ul>
                     </li>
 
-                    <li><a href="#" aria-disabled="true"><span><i class="ti ti-speakerphone"></i>Promotion</span></a></li>
-                    <li><a href="#" aria-disabled="true"><span><i class="ti ti-external-link"></i>Resignation</span></a></li>
-                    <li><a href="#" aria-disabled="true"><span><i class="ti ti-circle-x"></i>Termination</span></a></li>
+					<li><a href="/Promotion"><span><i class="ti ti-speakerphone"></i>Promotion</span></a></li>
+					<li><a href="/Resignation"><span><i class="ti ti-external-link"></i>Resignation</span></a></li>
+					<li><a href="/Termination"><span><i class="ti ti-circle-x"></i>Termination</span></a></li>
 
                     <li class="submenu">
                         <a href="javascript:void(0);">
@@ -346,8 +346,21 @@
                         <span class="menu-arrow"></span>
                     </a>
                     <ul>
-                        <li><a href="#" aria-disabled="true">Tickets</a></li>
-                        <li><a href="#" aria-disabled="true">Ticket Details</a></li>
+						@if (User.IsInRole("Employee"))
+						{
+							<li><a href="/Employee/Tickets">Tickets</a></li>
+							<li><a href="/Employee/Tickets/Details">Ticket Details</a></li>
+						}
+						else if (User.IsInRole("Manager"))
+						{
+							<li><a href="/Manager/Tickets">Tickets</a></li>
+							<li><a href="/Manager/Tickets/Details">Ticket Details</a></li>
+						}
+						else if (User.IsInRole("Admin"))
+						{
+							<li><a href="/Admin/Tickets">Tickets</a></li>
+							<li><a href="/Admin/Tickets/Details">Ticket Details</a></li>
+						}
                     </ul>
                 </li>
                 @if (User.Identity!.IsAuthenticated)

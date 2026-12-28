@@ -1,4 +1,4 @@
-﻿<form id="HrmsLogoutForm" method="post" asp-controller="Account" asp-action="Logout" hidden></form>
+<form id="HrmsLogoutForm" method="post" asp-controller="Account" asp-action="Logout" hidden></form>
 <div class="sidebar" id="sidebar">
     <div class="sidebar-logo">
         <a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value" class="logo logo-normal"><img src="/assets/img/logo.svg" alt="HRMS"></a>
@@ -27,12 +27,12 @@
 							<span class="menu-arrow"></span>
 						</a>
 						<ul>
-							<li><a href="#" aria-disabled="true">Add Department</a></li>
-							<li><a href="#" aria-disabled="true">Add Role</a></li>
-							<li><a href="#" aria-disabled="true">Add Designation</a></li>
-							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#team-members">Employee List</a></li>
-							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#team-members">Employee Grid</a></li>
-							<li><a href="#" aria-disabled="true">Employee Details</a></li>
+							<li><a asp-controller="Employees" asp-action="AddDepartment">Add Department</a></li>
+							<li><a asp-controller="Employees" asp-action="AddRole">Add Role</a></li>
+							<li><a asp-controller="Employees" asp-action="AddDesignation">Add Designation</a></li>
+							<li><a asp-controller="Employees" asp-action="List">Employee List</a></li>
+							<li><a asp-controller="Employees" asp-action="Grid">Employee Grid</a></li>
+							<li><a asp-controller="Employees" asp-action="Details">Employee Details</a></li>
 						</ul>
 					</li>
 
@@ -142,8 +142,8 @@
 							<span class="menu-arrow"></span>
 						</a>
 						<ul>
-							<li><a href="#" aria-disabled="true">Projects</a></li>
-							<li><a href="#" aria-disabled="true">Tasks</a></li>
+							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#projects">Projects</a></li>
+							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#tasks">Tasks</a></li>
 							<li><a href="#" aria-disabled="true">Task Board</a></li>
 						</ul>
 					</li>
@@ -155,7 +155,7 @@
 						</a>
 						<ul>
 							<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Employee Report</a></li>
-							<li><a href="#" aria-disabled="true">Attendance Report</a></li>
+							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#attendance">Attendance Report</a></li>
 							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#leave">Leave Report</a></li>
 							<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">PaySlip Report</a></li>
 							<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Project Report</a></li>
@@ -179,7 +179,7 @@
 									<li><a href="#" aria-disabled="true">Leave Setting</a></li>
 								</ul>
 							</li>
-							<li><a href="#" aria-disabled="true">Attendance (Admin)</a></li>
+							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#attendance">Attendance (Admin)</a></li>
 							<li><a href="#" aria-disabled="true">Timesheet</a></li>
 						</ul>
 					</li>
@@ -235,7 +235,7 @@
 							<li class="submenu">
 								<a href="javascript:void(0);">Leaves<span class="menu-arrow"></span></a>
 								<ul>
-									<li><a href="#" aria-disabled="true">Leave Approval</a></li>
+									<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#leave">Leave Approval</a></li>
 									<li><a href="#" aria-disabled="true">Timesheet Approval</a></li>
 									<li><a href="#" aria-disabled="true">Leave Allocation</a></li>
 								</ul>
@@ -273,11 +273,11 @@
 							<li class="submenu">
 								<a href="javascript:void(0);">Leaves<span class="menu-arrow"></span></a>
 								<ul>
-									<li><a href="#" aria-disabled="true">Apply Leave</a></li>
-									<li><a href="#" aria-disabled="true">Leave Details</a></li>
+									<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#leave">Apply Leave</a></li>
+									<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#leave">Leave Details</a></li>
 								</ul>
 							</li>
-							<li><a href="#">Attendance (Employee)</a></li>
+							<li><a href="/@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value#attendance">Attendance (Employee)</a></li>
 							<li><a href="#" aria-disabled="true">Timesheet</a></li>
 						</ul>
 					</li>

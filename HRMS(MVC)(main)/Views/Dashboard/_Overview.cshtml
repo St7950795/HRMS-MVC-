@@ -1,0 +1,179 @@
+@model Dashboard
+@{
+    var DashboardMessage = TempData["Message"] as string;
+    var Title = Model.Account.Role + " Dashboard";
+    ViewData["Title"] = Title;
+    
+}
+        <div class="d-md-flex align-items-center justify-content-between page-breadcrumb mb-3">
+            <h2 class="mb-1">@(Title)</h2>
+            <div class="d-flex align-items-center gap-2">
+                <form method="get" class="d-flex gap-2"><input class="form-control" type="number" name="year" min="1900" max="9998" value="@Model.Year" aria-label="Year"/><button class="btn btn-white">Filter</button></form>
+                
+                <a class="btn btn-white" asp-action="Csv" asp-route-year="@Model.Year">Export CSV</a>
+                <button form="HrmsLogoutForm" class="btn btn-white">Sign Out</button>
+            </div>
+        </div>
+        @if (!String.IsNullOrEmpty(DashboardMessage)) {
+            <div class="alert bg-secondary-transparent" role="status">@(DashboardMessage)</div>
+        }
+
+        <div class="row">
+            <div id="my-profile" class="col-xl-4 d-flex">
+                <div class="card flex-fill">
+                    <div class="card-header bg-dark d-flex align-items-center gap-2">
+                        <span class="avatar avatar-lg avatar-rounded">
+                            <img src="/Dashboard/Photo?id=@(Model.Profile.Id)" alt="">
+                        </span>
+                        <div>
+                            <h5 class="text-white">@(Model.Profile.Name)</h5>
+                            <p class="text-white mb-0">@(Model.Profile.Designation)</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p><span class="text-gray-5">Email Address</span><br>@(Model.Profile.Email)</p>
+                        <p><span class="text-gray-5">Phone Number</span><br>@(Model.Profile.Phone)</p>
+                        <p><span class="text-gray-5">Department</span><br>@(Model.Profile.Department)</p>
+                        <p class="mb-0"><span class="text-gray-5">Joined on</span><br>@(Model.Profile.Joined.ToString("dd MMM yyyy"))</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-5 d-flex">
+                <div class="card flex-fill">
+                    <div id="leave-details" class="card-header"><h5>Leave Details</h5></div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col"><h4>@(Model.TotalLeave)</h4><p>Total</p></div>
+                            <div class="col"><h4>@(Model.UsedLeave)</h4><p>Used</p></div>
+                            <div class="col"><h4>@(Model.TotalLeave - Model.UsedLeave)</h4><p>Remaining</p></div>
+                        </div>
+                        @if (Model.LeaveTypes.Count > 0) {
+                            <button type="button" class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#request-leave">Apply New Leave</button>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 d-flex">
+                <div class="card flex-fill">
+                    <div class="card-header"><h5>Attendance</h5></div>
+                    <div class="card-body">
+                        <form class="d-inline" method="post" asp-action="Attendance" asp-route-checkOut="false"><button class="btn btn-primary mb-2">Check In</button></form>
+                        <form class="d-inline" method="post" asp-action="Attendance" asp-route-checkOut="true"><button class="btn btn-white mb-2">Check Out</button></form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Account.Role == "Admin" || Model.Account.Role == "Manager") {
+            <div class="card">
+                <div id="team-members" class="card-header"><h5>Team Members</h5></div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Designation</th></tr></thead>
+                        <tbody>
+                            @foreach (var person in Model.People.Where(p => p.Id != Model.Account.Id)) {
+                                <tr><td><span class="avatar avatar-sm avatar-rounded me-2"><img src="/Dashboard/Photo?id=@(person.Id)" alt=""></span>@(person.Name)</td>
+                                    <td>@(person.Email)</td><td>@(person.Department)</td><td>@(person.Designation)</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        <div class="card">
+            <div id="attendance" class="card-header"><h5>Attendance Overview</h5></div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Employee</th><th>Date</th><th>Check In</th><th>Check Out</th><th>Hours</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @if (Model.Attendance.Count == 0) {<tr><td colspan="6">No attendance for this year.</td></tr>}
+                        @foreach (var row in Model.Attendance) {
+                            <tr><td>@(row.Name)</td><td>@(row.Date.ToString("dd MMM yyyy"))</td>
+                                <td>@(row.CheckIn?.ToString("HH:mm"))</td><td>@(row.CheckOut?.ToString("HH:mm"))</td>
+                                <td>@(row.Hours.ToString("0.##"))</td><td>@(row.Status)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div id="leave" class="card-header"><h5>Leave Requests</h5></div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        @if (Model.Leaves.Count == 0) {<tr><td colspan="7">No leave requests for this year.</td></tr>}
+                        @foreach (var Item in Model.Leaves) {
+                                <tr>
+                                    <td>@(Item.Name)</td><td>@(Item.Type)</td>
+                                    <td>@(Item.Start.ToString("dd MMM yyyy"))</td><td>@(Item.End.ToString("dd MMM yyyy"))</td>
+                                    <td>@(Item.Days)</td><td>@(Item.Status)</td>
+                                    <td>
+                                        @if(Item.Status == "Pending" && Item.UserId != Model.Account.Id && !User.IsInRole("Employee")){<form class="d-inline" method="post" asp-action="Decide" asp-route-id="@Item.Id" asp-route-approve="true"><button class="btn btn-sm btn-success">Approve</button></form>}
+                                        @if(Item.Status == "Pending" && Item.UserId != Model.Account.Id && !User.IsInRole("Employee")){<form class="d-inline" method="post" asp-action="Decide" asp-route-id="@Item.Id" asp-route-approve="false"><button class="btn btn-sm btn-outline-danger">Reject</button></form>}
+                                    </td>
+                                </tr>
+                            }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div id="projects" class="card-header"><h5>Projects</h5></div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Project</th><th>Manager</th><th>Deadline</th><th>Status</th></tr></thead>
+                    <tbody>
+                        @if (Model.Projects.Count == 0) {<tr><td colspan="4">No projects to display.</td></tr>}
+                        @foreach (var row in Model.Projects) {
+                            <tr><td><span class="avatar avatar-sm me-2"><i class="ti ti-briefcase text-primary fs-20"></i></span>@(row.Name)</td><td>@(row.Manager)</td>
+                                <td>@(row.Deadline.ToString("dd MMM yyyy"))</td><td>@(row.Status)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div id="tasks" class="card-header"><h5>Tasks</h5></div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>Task</th><th>Project</th><th>Deadline</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        @if (Model.Tasks.Count == 0) {<tr><td colspan="5">No tasks to display.</td></tr>}
+                        @foreach (var Item in Model.Tasks) {
+                                <tr>
+                                    <td>@(Item.Name)</td><td>@(Item.Project)</td>
+                                    <td>@(Item.Deadline.ToString("dd MMM yyyy"))</td><td>@(Item.Status)</td>
+                                    <td>@if(Item.Status != "Completed"){<form method="post" asp-action="Complete" asp-route-id="@Item.Id"><button class="btn btn-sm btn-white">Mark Complete</button></form>}</td>
+                                </tr>
+                            }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="modal fade" id="request-leave" tabindex="-1" aria-labelledby="request-leave-title">
+            <div class="modal-dialog modal-dialog-centered">
+                <form asp-action="Leave" method="post" class="modal-content">
+                    <div class="modal-header">
+                        <h5 id="request-leave-title">Apply New Leave</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <label class="form-label" for="LeaveType">Leave Type</label>
+                        <select class="form-select mb-3" name="TypeId" id="LeaveType" required>@foreach(var type in Model.LeaveTypes){<option value="@type.Id">@type.Name</option>}</select>
+                        <label class="form-label" for="LeaveStart">Start Date</label>
+                        <input id="LeaveStart" name="Start" required class="form-control mb-3" maxlength="150" type="date"/>
+                        <label class="form-label" for="LeaveEnd">End Date</label>
+                        <input id="LeaveEnd" name="End" required class="form-control mb-3" maxlength="150" type="date"/>
+                        <label class="form-label" for="LeaveReason">Reason</label>
+                        <textarea id="LeaveReason" name="Reason" required class="form-control" maxlength="1000"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-white" data-bs-dismiss="modal">Cancel</button>
+                        <button class="btn btn-primary">Submit Request</button>
+                    </div></form></div></div>

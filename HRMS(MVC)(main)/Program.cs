@@ -7,6 +7,9 @@ using System.Security.Claims;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews(o => o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddScoped<ILoginService, LoginService>();
+builder.Services.AddScoped<HrmsDatabase>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<EmployeeAdministrationService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<SessionStore>();
 var auth = builder.Services.AddAuthentication("HRMS").AddCookie("HRMS", options =>
@@ -27,6 +30,7 @@ var auth = builder.Services.AddAuthentication("HRMS").AddCookie("HRMS", options 
         var account = await service.FindAsync(user.FindFirstValue("email")!);
         if (account == null || account.Id.ToString() != user.FindFirstValue(ClaimTypes.NameIdentifier)
             || !user.IsInRole(account.Role)) context.RejectPrincipal();
+        else context.HttpContext.Items[typeof(HRMS_MVC__main_.Models.Account)] = account;
     };
 });
 builder.Services.AddOptions<CookieAuthenticationOptions>("HRMS")

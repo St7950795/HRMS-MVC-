@@ -1,0 +1,32 @@
+@model DirectoryPage
+@{ ViewData["Title"] = Model.Grid ? "Employee Grid" : "Employee List"; }
+<h2 class="mb-3">Employee @(Model.Grid ? "Grid" : "List") <span class="badge bg-primary">@Model.Rows.Count</span></h2>
+<form method="get" class="d-flex gap-2 mb-4">
+    <input name="q" value="@Model.Query" class="form-control" placeholder="Search employees" aria-label="Search employees"/>
+    <button class="btn btn-primary">Search</button>
+    <a asp-action="List" asp-route-q="@Model.Query" class="btn btn-white">List</a>
+    <a asp-action="Grid" asp-route-q="@Model.Query" class="btn btn-white">Grid</a>
+</form>
+@if(Model.Rows.Count == 0){<p>No employees found.</p>}
+else if(Model.Grid){
+    <div class="row">
+    @foreach(var person in Model.Rows){
+        <div class="col-md-6 col-xl-4"><div class="card card-body text-center">
+            <i class="ti ti-user-circle display-5 text-primary mb-2"></i>
+            <h5><a asp-action="Details" asp-route-id="@person[0]">@person[1]</a></h5>
+            <p>@person[9] · @person[8]</p><p class="text-break">@person[2]</p>
+            <small>@person[7] · @person[4]</small>
+        </div></div>
+    }
+    </div>
+}else{
+    <div class="card table-responsive"><table class="table table-hover">
+    <thead><tr><th>Employee</th><th>Email</th><th>Department</th><th>Designation</th><th>Role</th><th>Status</th></tr></thead>
+    <tbody>
+    @foreach(var person in Model.Rows){
+        <tr><td><a class="text-primary" asp-action="Details" asp-route-id="@person[0]">@person[1]</a></td>
+        <td>@person[2]</td><td>@person[8]</td><td>@person[9]</td><td>@person[7]</td><td>@person[4]</td></tr>
+    }
+    </tbody></table></div>
+}
+

@@ -1,0 +1,25 @@
+@model DetailsPage
+@{ ViewData["Title"] = "Employee Details"; }
+<h2 class="mb-4">Employee Details</h2>
+<form method="get" asp-action="Details" asp-route-id="" class="d-flex gap-2 mb-3">
+    <select name="id" required class="form-select" aria-label="Employee">
+        <option value="">Select an employee</option>
+        @foreach(System.Data.DataRow p in Model.People.Rows){
+            <option selected="@(Equals(p[0], Model.Employee?[0]))" value="@p[0]">@p[1]</option>
+        }
+    </select>
+    <button class="btn btn-primary">View</button>
+</form>
+@if(Model.Employee is {} person){
+    <div class="card card-body">
+    <h4 class="mb-3">@person[1]</h4>
+    <dl class="row">
+    @{ var labels = new[]{"Employee ID","Name","Email","Phone","Status","Joined","Reporting manager","Role","Department","Designation"}; }
+    @for(int i=0;i<labels.Length;i++){
+        <dt class="col-sm-4 mb-2">@labels[i]</dt>
+        <dd class="col-sm-8">@(person[i] is DateTime date ? date.ToString("dd MMM yyyy") : person[i])</dd>
+    }
+    </dl></div>
+}
+<a asp-action="List">Back to employee list</a>
+

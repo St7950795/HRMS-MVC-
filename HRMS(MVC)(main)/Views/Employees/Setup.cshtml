@@ -1,0 +1,23 @@
+@model SetupPage
+@{ ViewData["Title"] = "Add " + Model.Kind; }
+<h2 class="mb-4">Add @Model.Kind</h2>
+@if (TempData["Message"] is string message) { <div class="alert alert-info">@message</div> }
+<form asp-action="Save" method="post" class="card card-body d-flex flex-row flex-wrap align-items-end gap-3">
+    <input type="hidden" name="kind" value="@Model.Kind"/>
+    @if (Model.Departments != null) {
+        <label>Department<select class="form-select" required name="departmentId">
+            <option value="">Choose department</option>
+            @foreach (System.Data.DataRow d in Model.Departments.Rows) { <option value="@d[0]">@d[1]</option> }
+        </select></label>
+    }
+    <label class="flex-grow-1">@Model.Kind name<input class="form-control" name="name" required maxlength="150"/></label>
+    <button class="btn btn-primary">Add @Model.Kind</button>
+</form>
+<div class="card table-responsive"><table class="table table-hover">
+<thead><tr><th>@Model.Kind</th>@if(Model.Departments != null){<th>Department</th>}<th>Status</th></tr></thead>
+<tbody>
+@foreach(var item in Model.Entries){
+    <tr><td>@item.Name</td>@if(Model.Departments != null){<td>@item.Department</td>}<td>@item.Status</td></tr>
+}
+</tbody></table></div>
+

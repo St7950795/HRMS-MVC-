@@ -1,4 +1,4 @@
-﻿using HRMS_MVC__main_.Models;
+using HRMS_MVC__main_.Models;
 using HRMS_MVC__main_.Interface;
 using Microsoft.Data.SqlClient;
 using System.Data;
@@ -40,7 +40,7 @@ public class LoginService(IConfiguration config) : ILoginService
         var role = reader.GetString(3);
         if (role == "User") role = "Employee";
         if (role is not ("Admin" or "Manager" or "Employee")) return null;
-        var account = new Account(reader.GetInt32(0), reader.GetString(1), reader.GetString(2), role);
+        var account = new Account(reader.GetInt32(0), reader.GetString(1), reader.GetString(2), role, reader.IsDBNull(4) ? null : reader.GetInt32(4));
         return await reader.ReadAsync() ? null : account;
     }
 
@@ -67,5 +67,3 @@ public class LoginService(IConfiguration config) : ILoginService
         catch (FormatException) { return null; }
     }
 }
-
-

@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>HRMS_MVC__main_</RootNamespace>
+    <UserSecretsId>71a85309-3451-4018-a608-a770ef8a2412</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,0 +1,468 @@
+﻿@using HRMS_MVC__main_.Models
+@model List<Ticket>
+@{
+    ViewData["Title"] = "Tickets";
+    string view = ViewBag.View;
+    Dictionary<string, int> statusCount = ViewBag.StatusCount;
+}
+@functions {
+    string ButtonText(string status, string view)
+    {
+        if (view == "Assigned")
+        {
+            if (status == "Assigned") return "Start Work";
+            if (status == "In Progress" || status == "Reopened") return "Continue Work";
+            return "View";
+        }
+        if (status == "Resolved") return "Review Solution";
+        return "View";
+    }
+}
+
+@section Styles {
+    <style>
+        .tk-stat {
+            background: #fff;
+            border: 1px solid #E5E7EB;
+            border-radius: 10px;
+            padding: 20px 22px;
+            height: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .tk-stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            margin-bottom: 16px;
+        }
+
+        .tk-stat-label {
+            color: #6B7280;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .tk-stat-number {
+            font-size: 26px;
+            font-weight: 700;
+            margin: 0;
+            color: #1F2937;
+        }
+
+        .tk-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 80px;
+        }
+
+            .tk-bars span {
+                width: 7px;
+                border-radius: 2px;
+                display: block;
+            }
+
+        .tk-filter-card {
+            background: #fff;
+            border: 1px solid #E5E7EB;
+            border-radius: 10px;
+            padding: 20px 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .tk-filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+            .tk-filter-group label {
+                display: block;
+                color: #6B7280;
+                font-size: 14px;
+                margin-bottom: 4px;
+            }
+
+            .tk-filter-group select {
+                min-width: 130px;
+            }
+
+        .tk-card {
+            background: #fff;
+            border: 1px solid #E5E7EB;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .tk-card-head {
+            padding: 16px 22px;
+            border-bottom: 1px solid #E5E7EB;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tk-card-title {
+            color: #1E88FF;
+            font-size: 18px;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .tk-card-body {
+            padding: 18px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .tk-chip {
+            background: #1E88FF;
+            color: #fff;
+            font-weight: 600;
+            font-size: 12px;
+            border-radius: 20px;
+            padding: 5px 16px;
+            display: inline-block;
+            margin-bottom: 14px;
+        }
+
+        .tk-subject {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1F2937;
+            margin-right: 8px;
+        }
+
+        .tk-status {
+            border: 1px solid #1F2937;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 2px 8px;
+            vertical-align: middle;
+        }
+
+        .tk-priority {
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 4px;
+            padding: 4px 10px;
+            color: #fff;
+        }
+
+        .tk-High {
+            background: #EF4444;
+        }
+
+        .tk-Medium {
+            background: #F5B400;
+        }
+
+        .tk-Low {
+            background: #10B981;
+        }
+
+        .tk-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            color: #6B7280;
+            margin-top: 10px;
+            font-size: 15px;
+        }
+
+        .tk-side-box {
+            background: #fff;
+            border: 1px solid #E5E7EB;
+            border-radius: 10px;
+            padding: 18px 22px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .tk-side-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            color: #1F2937;
+        }
+
+        .tk-side-count {
+            background: #1F2937;
+            color: #fff;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Message"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="d-md-flex d-block align-items-center justify-content-between page-breadcrumb mb-3">
+    <div class="my-auto mb-2">
+        <h2 class="mb-1">Tickets</h2>
+        <nav>
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/Employee"><i class="ti ti-smart-home"></i></a></li>
+                <li class="breadcrumb-item">Employee</li>
+                <li class="breadcrumb-item active" aria-current="page">Tickets</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="d-flex my-xl-auto right-content align-items-center flex-wrap">
+        <div class="mb-2">
+            <a href="javascript:void(0);" class="btn btn-primary d-flex align-items-center"
+               data-bs-toggle="modal" data-bs-target="#modalTicket">
+                <i class="ti ti-circle-plus me-2"></i>Raise Ticket
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="tk-stat">
+            <div>
+                <div class="tk-stat-icon" style="background:#FDECE6; border:1px dashed #F4A58A;"></div>
+                <div class="tk-stat-label">Total Tickets</div>
+                <p class="tk-stat-number">@ViewBag.Total</p>
+            </div>
+            <div class="tk-bars">
+                <span style="height:70%; background:#3B9EF5;"></span><span style="height:45%; background:#3B9EF5;"></span>
+                <span style="height:90%; background:#3B9EF5;"></span><span style="height:100%; background:#3B9EF5;"></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="tk-stat">
+            <div>
+                <div class="tk-stat-icon" style="background:#FFF3CD; border:1px solid #FFC107;"></div>
+                <div class="tk-stat-label">In Progress Tickets</div>
+                <p class="tk-stat-number">@ViewBag.InProgress</p>
+            </div>
+            <div class="tk-bars">
+                <span style="height:50%; background:#FFB347;"></span><span style="height:75%; background:#FFB347;"></span>
+                <span style="height:40%; background:#FFB347;"></span><span style="height:95%; background:#FFB347;"></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="tk-stat">
+            <div>
+                <div class="tk-stat-icon" style="background:#F8D7DA; border:1px solid #EF4444;"></div>
+                <div class="tk-stat-label">High Priority Tickets</div>
+                <p class="tk-stat-number">@ViewBag.High</p>
+            </div>
+            <div class="tk-bars">
+                <span style="height:80%; background:#F4728B;"></span><span style="height:50%; background:#F4728B;"></span>
+                <span style="height:90%; background:#F4728B;"></span><span style="height:65%; background:#F4728B;"></span>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="tk-stat">
+            <div>
+                <div class="tk-stat-icon" style="background:#D1FAE5; border:1px dashed #34D399;"></div>
+                <div class="tk-stat-label">Low Priority Tickets</div>
+                <p class="tk-stat-number">@ViewBag.Low</p>
+            </div>
+            <div class="tk-bars">
+                <span style="height:60%; background:#4DD0C4;"></span><span style="height:90%; background:#4DD0C4;"></span>
+                <span style="height:45%; background:#4DD0C4;"></span><span style="height:75%; background:#4DD0C4;"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="tk-filter-card d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <h5 class="mb-0">Ticket List</h5>
+    <div class="tk-filter-group">
+        <div>
+            <label>Show:</label>
+            <form method="get" action="/Employee/Tickets">
+                <select name="view" class="form-select" onchange="this.form.submit()">
+                    <option value="Raised" selected="@(view == "Raised")">My Raised Tickets</option>
+                    <option value="Assigned" selected="@(view == "Assigned")">Assigned To Me</option>
+                </select>
+            </form>
+        </div>
+        <div>
+            <label>Priority:</label>
+            <select id="ddlPriorityFilter" class="form-select" onchange="filterTickets()">
+                <option value="">All</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+            </select>
+        </div>
+        <div>
+            <label>Status:</label>
+            <select id="ddlStatusFilter" class="form-select" onchange="filterTickets()">
+                <option value="">All</option>
+                <option value="Open">Open</option>
+                <option value="Assigned">Assigned</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+                <option value="Closed">Closed</option>
+                <option value="Reopened">Reopened</option>
+            </select>
+        </div>
+        <div>
+            <label>Sort by:</label>
+            <select id="ddlSortFilter" class="form-select" onchange="filterTickets()">
+                <option value="new">Newest First</option>
+                <option value="old">Oldest First</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xl-9 col-lg-8">
+        <div id="ticketContainer">
+            @foreach (Ticket t in Model)
+            {
+                <div class="tk-card" data-id="@t.TicketId" data-priority="@t.Priority" data-status="@t.Status">
+                    <div class="tk-card-head">
+                        <a class="tk-card-title" href="/Employee/Tickets/Details/@t.TicketId">@t.Subject</a>
+                        <span class="tk-priority tk-@t.Priority">&bull; @t.Priority</span>
+                    </div>
+                    <div class="tk-card-body">
+                        <div>
+                            <span class="tk-chip">@t.TicketNo</span>
+                            <div>
+                                <span class="tk-subject">Raised by @t.RaisedByName</span>
+                                <span class="tk-status">&bull; @t.Status</span>
+                            </div>
+                            <div class="tk-info">
+                                <span>Assigned to @t.AssignedToName</span>
+                                <span>Assigned by @t.AssignedByName</span>
+                                <span>@t.UpdatedText</span>
+                                <span>Comments (@t.CommentCount)</span>
+                            </div>
+                        </div>
+                        <a class="btn btn-primary" href="/Employee/Tickets/Details/@t.TicketId">@ButtonText(t.Status, view)</a>
+                    </div>
+                </div>
+            }
+        </div>
+        @if (Model.Count == 0)
+        {
+            <span class="text-muted">No tickets found</span>
+        }
+    </div>
+
+    <div class="col-xl-3 col-lg-4">
+        <div class="tk-side-box">
+            <h6 class="mb-2">Status Summary</h6>
+            @foreach (var s in statusCount)
+            {
+                <div class="tk-side-row">
+                    <span>@s.Key</span>
+                    <span class="tk-side-count">@s.Value</span>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalTicket" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-controller="EmployeeTickets" asp-action="Create" method="post" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h4 class="modal-title">Raise Ticket</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Ticket No</label>
+                        <input type="text" class="form-control" value="@ViewBag.NextNo" readonly />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Subject</label>
+                        <input type="text" name="subject" class="form-control" maxlength="200" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Priority</label>
+                        <select name="priority" class="form-select" required>
+                            <option value="">Select Priority</option>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Attachment (optional)</label>
+                        <input type="file" name="attachment" class="form-control" />
+                        <small class="text-muted">jpg, png, pdf, doc, docx, xls, xlsx - max 5 MB</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Submit Ticket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterTickets() {
+            var priority = document.getElementById('ddlPriorityFilter').value;
+            var status = document.getElementById('ddlStatusFilter').value;
+            var sort = document.getElementById('ddlSortFilter').value;
+
+            var container = document.getElementById('ticketContainer');
+            var cards = Array.prototype.slice.call(container.getElementsByClassName('tk-card'));
+
+            cards.sort(function (a, b) {
+                var idA = parseInt(a.getAttribute('data-id'));
+                var idB = parseInt(b.getAttribute('data-id'));
+                if (sort == 'new') { return idB - idA; }
+                return idA - idB;
+            });
+
+            for (var i = 0; i < cards.length; i++) {
+                container.appendChild(cards[i]);
+
+                var show = true;
+                if (priority != '' && cards[i].getAttribute('data-priority') != priority) { show = false; }
+                if (status != '' && cards[i].getAttribute('data-status') != status) { show = false; }
+
+                cards[i].style.display = show ? 'block' : 'none';
+            }
+        }
+    </script>
+}

@@ -73,11 +73,20 @@ END
 GO
 
 CREATE OR ALTER PROC GetTodaysPromotions
+    @UserID INT
 AS
 BEGIN
-    SELECT p.UserID,u.FirstName + ' ' + u.LastName AS EmployeeName,u.Email,p.DesignationTo,p.Date
-    FROM Promotion p INNER JOIN [User] u ON p.UserID = u.UserId
-    WHERE CAST(p.Date AS DATE) = CAST(GETDATE() AS DATE);
+    SELECT TOP 1
+        p.UserID,
+        u.FirstName + ' ' + u.LastName AS EmployeeName,
+        u.Email,
+        p.DesignationTo,
+        p.Date
+    FROM Promotion p
+    INNER JOIN [User] u ON p.UserID = u.UserId
+    WHERE p.UserID = @UserID
+      AND CAST(p.Date AS DATE) = CAST(GETDATE() AS DATE)
+    ORDER BY p.PromotionId DESC;
 END
 GO
 

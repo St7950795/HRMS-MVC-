@@ -1,0 +1,221 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+
+@using System.Linq
+
+@model List<HRMS_MVC__main_.Models.Event>
+
+@{
+    Layout = "~/Views/Shared/_ManagerLayout.cshtml";
+    ViewData["Title"] = "Events";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" rel="stylesheet" />
+
+<div class="page-breadcrumb mb-2">
+    <h2>Calendar</h2>
+    <nav>
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item">Application</li>
+            <li class="breadcrumb-item active">Calendar</li>
+        </ol>
+    </nav>
+</div>
+
+        @TempData["Message"]
+
+
+<div class="row">
+
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Event Calendar</h5>
+            </div>
+
+            <div class="card-body">
+                <div id="calendar"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+
+        <!-- Add Event Button -->
+        <div class="card">
+            <div class="card-body">
+                <button type="button"
+                        class="btn text-white w-100"
+                        style="background-color:#ff9f43;"
+                        data-bs-toggle="modal"
+                        data-bs-target="#addEventModal">
+
+                    <i class="ti ti-plus me-1"></i>
+                    Add Event
+                </button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5>Event List</h5>
+            </div>
+
+            <div class="card-body">
+
+                @if (Model != null && Model.Count > 0)
+                {
+                    @foreach (var item in Model)
+                    {
+                        <div class="card mb-3 border-start border-4"
+                             style="border-left-color:@item.EventColor !important;">
+
+                            <div class="card-body p-3">
+
+                                <h6 class="mb-2">
+                                    @item.EventTypeName
+                                </h6>
+
+                                <p class="mb-2">
+                                    <strong>@item.Eventtitle</strong>
+                                </p>
+
+                                <small class="text-muted">
+                                    <i class="ti ti-calendar me-1"></i>
+                                    @item.date
+                                </small>
+
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted text-center">
+                        No events available.
+                    </p>
+                }
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+@* Add Event Modal  *@
+<div class="modal fade" id="addEventModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Add Event</h5>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <form asp-controller="Event"
+                      asp-action="Create"
+                      method="post">
+
+                    <div class="mb-3">
+                        <label>Event Title</label>
+                        <input type="text" name="Eventtitle"
+                               class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Date</label>
+                        <input type="date" id="eventDate" name="date"
+                               class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Event Type</label>
+                        <select name="Eventypeid" class="form-control" required>
+                            <option value="">Select Event Type</option>
+                            @foreach (var type in ViewBag.EventTypes)
+                            {
+                                <option value="@type.Id">@type.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Status</label>
+                        <select name="status" class="form-control" required>
+                            <option value="">Select Status</option>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning">
+                        Add Event
+                    </button>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        var calendarElement = document.getElementById('calendar');
+
+        var calendar = new FullCalendar.Calendar(calendarElement, {
+
+            initialView: 'dayGridMonth',
+            height: 600,
+
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+
+            dateClick: function (info) {
+
+                document.getElementById('eventDate').value = info.dateStr;
+
+                var modal = new bootstrap.Modal(
+                    document.getElementById('addEventModal')
+                );
+
+                modal.show();
+            }
+
+        });
+
+        calendar.render();
+
+        var events = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                                Model.Select(item => new
+                            {
+                                id = item.Eventid,
+                                        title = item.Eventtitle,
+                                        start = item.date,
+                                        backgroundColor = item.EventColor,
+                                        borderColor = item.EventColor
+                            })
+                        ));
+
+        calendar.addEventSource(events);
+
+    });
+</script>

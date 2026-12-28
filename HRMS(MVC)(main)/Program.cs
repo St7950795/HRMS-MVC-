@@ -13,6 +13,7 @@ builder.Services.AddScoped<ILoginService, LoginService>();
 builder.Services.AddScoped<ITrainer, TrainerService>();
 builder.Services.AddScoped<ITrainingType, TrainingTypeService>();
 builder.Services.AddScoped<ITraining, TrainingService>();
+builder.Services.AddScoped<IEvent, EventService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<SessionStore>();
 var auth = builder.Services.AddAuthentication("HRMS").AddCookie("HRMS", options =>
@@ -75,6 +76,6 @@ app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapControllerRoute("default", "{controller=Training}/{action=Index}/{id?}");
+app.MapControllerRoute("default", "{controller=Account}/{action=Login}/{id?}");
 app.Run();
 

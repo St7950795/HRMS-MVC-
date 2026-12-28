@@ -42,9 +42,17 @@
 							<span class="menu-arrow"></span>
 						</a>
 						<ul>
-							<li><a href="#" aria-disabled="true">Add  Event</a></li>
-							<li><a href="#" aria-disabled="true">Add Master Event</a></li>
-							<li><a href="#" aria-disabled="true">Event List</a></li>
+							<li>
+								<a asp-controller="Event" asp-action="Index">Add Event</a>
+							</li>
+
+							<li>
+								<a asp-controller="EventType" asp-action="Index">Add Master Event</a>
+							</li>
+
+							<li>
+								<a asp-controller="Event" asp-action="Eventlist">Event List</a>
+							</li>
 							<li><a href="#" aria-disabled="true">Event Calendar</a></li>
 							<li><a href="#" aria-disabled="true">Compact Event Calendar</a></li>
 						</ul>
@@ -56,9 +64,9 @@
 							<span class="menu-arrow"></span>
 						</a>
 						<ul>
-							<li><a href="#" aria-disabled="true">Training List</a></li>
-							<li><a href="#" aria-disabled="true">Trainers</a></li>
-							<li><a href="#" aria-disabled="true">Training Type</a></li>
+							<li><a asp-controller="Training" asp-action="Index" aria-disabled="true">Training List</a></li>
+							<li><a asp-controller="Trainer" asp-action="Index"  aria-disabled="true">Trainers</a></li>
+							<li><a asp-controller="TrainingType" asp-action="Index" aria-disabled="true">Training Type</a></li>
 						</ul>
 					</li>
 

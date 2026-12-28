@@ -79,7 +79,7 @@ public class DashboardController(IDashboardService service) : Controller
     public IActionResult Complete(int id) => Finish(service.CompleteTask(Current, id));
 
     [HttpPost, Authorize(Roles = "Admin")]
-    public IActionResult Project(ProjectForm form) =>
+    public IActionResult Project(DashboardProjectForm form) =>
         Finish(ModelState.IsValid && form.Start != default && form.Deadline != default
             ? service.AddProject(Current, form) : "Check the project dates.");
 }

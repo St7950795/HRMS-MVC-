@@ -10,7 +10,7 @@ namespace HRMS_MVC__main_.Interface
         string AddDepartment(Account account, string name);
         Profile FindProfile(Account account, int profileId);
         ProjectRow FindProject(Account account, int projectId);
-        string AddProject(Account account, ProjectForm form);
+        string AddProject(Account account, DashboardProjectForm form);
         string RequestLeave(Account account, LeaveForm form);
         string DecideLeave(Account account, int leaveId, bool approve);
         string RecordAttendance(Account account, DateTime now, bool checkOut);

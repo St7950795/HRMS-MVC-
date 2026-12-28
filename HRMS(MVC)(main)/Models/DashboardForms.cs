@@ -11,7 +11,7 @@ namespace HRMS_MVC__main_.Models
         public string Reason { get; set; }
     }
 
-    public class ProjectForm
+    public class DashboardProjectForm
     {
         public string Name { get; set; }
         public string Client { get; set; }

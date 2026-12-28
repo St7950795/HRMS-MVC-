@@ -115,7 +115,7 @@ namespace HRMS_MVC__main_.Service
             }
         }
 
-        public string AddProject(Account account, ProjectForm form)
+        public string AddProject(Account account, DashboardProjectForm form)
         {
             if (account.Role != "Admin") return "Only admins can add projects.";
             if (string.IsNullOrWhiteSpace(form.Name) || form.Name.Length > 150 ||

@@ -1,0 +1,175 @@
+﻿@model HRMS_MVC__main_.Models.TaskForm
+
+@{
+    ViewData["Title"] = "Add Task";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="card shadow-sm">
+
+        <div class="card-body p-4">
+
+            <h4 class="fw-bold mb-4">Add New Task</h4>
+
+            <form asp-controller="Task"
+                  asp-action="AddTask"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3">
+                </div>
+
+                <!-- Project -->
+
+                <div class="mb-3">
+
+                    <label class="form-label fw-semibold">
+                        Project Name
+                    </label>
+
+                    <select asp-for="ProjectId"
+                            class="form-select">
+
+                        <option value="">Select Project</option>
+
+                        @foreach (var project in Model.Projects)
+                        {
+                            <option value="@project.ProjectId">
+                                @project.ProjectName
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <!-- Task Title -->
+
+                <div class="mb-3">
+
+                    <label class="form-label fw-semibold">
+                        Task Title
+                    </label>
+
+                    <input asp-for="Title"
+                           class="form-control"
+                           placeholder="Enter Task Title" />
+
+                </div>
+
+                <!-- Task Description -->
+
+                <div class="mb-3">
+
+                    <label class="form-label fw-semibold">
+                        Task Description
+                    </label>
+
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="4"></textarea>
+
+                </div>
+
+                <div class="row">
+
+                    <!-- Priority -->
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-semibold">
+                            Priority
+                        </label>
+
+                        <select asp-for="Priority"
+                                class="form-select">
+
+                            <option value="">Select Priority</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- Status -->
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label fw-semibold">
+                            Status
+                        </label>
+
+                        <select asp-for="Status"
+                                class="form-select">
+
+                            <option value="Pending">Pending</option>
+                            <option value="Inprogress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Onhold">On Hold</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <!-- Deadline -->
+
+                <div class="mb-3">
+
+                    <label class="form-label fw-semibold">
+                        Deadline
+                    </label>
+
+                    <input asp-for="Deadline"
+                           type="date"
+                           class="form-control" />
+
+                </div>
+
+                <!-- Upload File -->
+
+                <div class="mb-4">
+
+                    <label class="form-label fw-semibold">
+                        Upload File
+                    </label>
+
+                    <input asp-for="File"
+                           type="file"
+                           accept=".pdf,.jpg,.jpeg,.png"
+                           class="form-control" />
+
+                </div>
+
+                <!-- Buttons -->
+
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a asp-controller="Task"
+                       asp-action="Index"
+                       class="btn btn-light border">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn text-white"
+                            style="background-color:#f26522;">
+
+                        Add Task
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

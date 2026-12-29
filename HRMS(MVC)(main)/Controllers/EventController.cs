@@ -48,5 +48,12 @@ namespace HRMS_MVC__main_.Controllers
             service.DeleteEventlist(e);
             return RedirectToAction("Index");
         }
+
+        public IActionResult EmployeeCalendar()
+        {
+            var events = service.GetEvents();
+
+            return View(events);
+        }
     }
 }

@@ -104,16 +104,16 @@
 							<li class="submenu">
 								<a href="javascript:void(0);">Add Master Documents <span class="menu-arrow"></span></a>
 								<ul>
-									<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Add Document Name(Admin)</a></li>
-									<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Add Document Name(Employee)</a></li>
+									<li><a asp-controller="MasterDocument" asp-action="Index" aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Add Document Name(Admin)</a></li>
+									<li><a asp-controller="MasterDocument" asp-action="empdoc" aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Add Document Name(Employee)</a></li>
 								</ul>
 							</li>
 
 							<li class="submenu">
 								<a href="javascript:void(0);">Master Document List <span class="menu-arrow"></span></a>
 								<ul>
-									<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Admin Document List</a></li>
-									<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Employee Document List</a></li>
+									<li><a asp-controller="MasterDocument" asp-action="admindoclist" aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Admin Document List</a></li>
+									<li><a asp-controller="MasterDocument" asp-action="empdoclist" aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Employee Document List</a></li>
 								</ul>
 							</li>
 						</ul>
@@ -128,8 +128,8 @@
 							<li class="submenu">
 								<a href="javascript:void(0);">Upload Documents <span class="menu-arrow"></span></a>
 								<ul>
-									<li><a href="#" aria-disabled="true">Upload Document</a></li>
-									<li><a href="#" aria-disabled="true">Document List</a></li>
+									<li><a asp-controller="MasterDocument" asp-action="AdminFileUpload" aria-disabled="true">Upload Document</a></li>
+									<li><a asp-controller="MasterDocument" asp-action="AdminFileList" aria-disabled="true">Document List</a></li>
 								</ul>
 							</li>
 
@@ -306,7 +306,7 @@
 							<span class="menu-arrow"></span>
 						</a>
 						<ul>
-							<li><a href="#" aria-disabled="true">Events</a></li>
+							<li><a asp-controller="Event" asp-action="EmployeeCalendar" aria-disabled="true">Events</a></li>
 						</ul>
 					</li>
 
@@ -327,8 +327,8 @@
 						</a>
 						<ul>
 							<li><a aria-disabled="true" class="text-muted" title="This page is unavailable in HRMS">Company Letters</a></li>
-							<li><a href="#" aria-disabled="true">My Document</a></li>
-							<li><a href="#" aria-disabled="true">Upload Document</a></li>
+							<li><a asp-controller="MasterDocument" asp-action="EmployeeFileList" aria-disabled="true">My Document</a></li>
+							<li><a asp-controller="MasterDocument" asp-action="EmpFileUpload" aria-disabled="true">Upload Document</a></li>
 						</ul>
 					</li>
 

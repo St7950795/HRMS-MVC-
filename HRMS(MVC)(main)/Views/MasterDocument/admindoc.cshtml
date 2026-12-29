@@ -1,0 +1,69 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+
+@model MasterDocument
+
+@{
+   
+    ViewData["Title"] = "Admin Document";
+}
+
+@TempData["Message"]
+
+<!-- Breadcrumb -->
+<div class="d-md-flex d-block align-items-center justify-content-between page-breadcrumb mb-3">
+
+    <div class="my-auto mb-2">
+        <h2 class="mb-1">Add Admin Document</h2>
+
+        <nav>
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="/Admin">
+                        <i class="ti ti-smart-home"></i>
+                    </a>
+                </li>
+
+                <li class="breadcrumb-item">Application</li>
+
+                <li class="breadcrumb-item active" aria-current="page">
+                    Admin Document
+                </li>
+            </ol>
+        </nav>
+    </div>
+
+
+
+</div>
+
+<!-- /Breadcrumb -->
+
+
+<div class="form-group">
+<form asp-controller="MasterDocument"
+          asp-action="admindocname"
+      method="post">
+
+    <div class="mb-3">
+        <label>Document Name</label>
+
+        <input asp-for="DocName"
+               class="form-control"
+               placeholder="Enter document name"
+               required />
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Add Document
+    </button>
+
+</form>
+</div>
+
+
+   

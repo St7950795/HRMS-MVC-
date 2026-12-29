@@ -14,6 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="wwwroot\AdminDocuments\" />
     <Folder Include="wwwroot\ProfilePicture\" />
   </ItemGroup>
 

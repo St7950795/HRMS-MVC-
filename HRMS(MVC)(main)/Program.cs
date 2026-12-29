@@ -14,6 +14,7 @@ builder.Services.AddScoped<ITrainer, TrainerService>();
 builder.Services.AddScoped<ITrainingType, TrainingTypeService>();
 builder.Services.AddScoped<ITraining, TrainingService>();
 builder.Services.AddScoped<IEvent, EventService>();
+builder.Services.AddScoped<IMasterDocument, MasterDocumentService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<SessionStore>();
 var auth = builder.Services.AddAuthentication("HRMS").AddCookie("HRMS", options =>
@@ -63,7 +64,12 @@ if (!string.IsNullOrWhiteSpace(id) && !string.IsNullOrWhiteSpace(secret))
             };
         });
 }
+
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession();
+
 var app = builder.Build();
+app.UseSession();
 if (app.Environment.IsDevelopment())
     await DevelopmentDatabase.InitializeAsync(app);
 if (!app.Environment.IsDevelopment())

@@ -1,0 +1,82 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+@model List<Adminfileupload>
+
+
+@TempData["Message"]
+
+<!-- Breadcrumb -->
+<div class="d-md-flex d-block align-items-center justify-content-between page-breadcrumb mb-3">
+
+    <div class="my-auto mb-2">
+        <h2 class="mb-1">Employee Document list</h2>
+
+        <nav>
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item">
+                    <a href="/Admin">
+                        <i class="ti ti-smart-home"></i>
+                    </a>
+                </li>
+
+                <li class="breadcrumb-item">Application</li>
+
+                <li class="breadcrumb-item active" aria-current="page">
+                    Employee Document list
+                </li>
+            </ol>
+        </nav>
+    </div>
+
+
+
+</div>
+
+<!-- /Breadcrumb -->
+
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Document Name</th>
+            <th>Download</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var file in Model)
+        {
+            <tr>
+                <td>@file.FileName</td>
+                <td>
+                    <a href="@file.FilePath" target="_blank" title="View">
+                        <i class="ti ti-eye"></i>
+                    </a>
+
+                    <a href="@file.FilePath" download title="Download">
+                        <i class="ti ti-download"></i>
+                    </a>
+                    <form asp-controller="MasterDocument"
+                          asp-action="DeleteEmpFile"
+                          method="post"
+                          style="display:inline;">
+
+                        <input type="hidden" name="Id" value="@file.Id" />
+
+                        <button type="submit"
+                                title="Delete"
+                                style="border:none; background:none;">
+                            <i class="ti ti-trash text-danger"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
